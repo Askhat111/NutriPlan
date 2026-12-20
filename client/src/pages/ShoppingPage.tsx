@@ -153,7 +153,7 @@ export default function ShoppingPage() {
                       <input
                         id={`it-${r.id}`}
                         type="checkbox"
-                        className="h-5 w-5 shrink-0 accent-brand-500"
+                        className="h-5 w-5 shrink-0 accent-brand-600"
                         checked={r.checked}
                         onChange={(e) => check.mutate({ id: r.id, checked: e.target.checked })}
                       />

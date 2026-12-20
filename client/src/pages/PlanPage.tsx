@@ -12,7 +12,7 @@ import { usePrefs } from "../state/prefs";
 import { useToast } from "../state/toast";
 
 const SLOT_TILE: Record<string, string> = { BREAKFAST: "tile-butter", LUNCH: "tile-sprout", DINNER: "tile-berry", SNACK: "tile-tomato" };
-const COLORS = { kcal: "#22A06B", protein: "#38BDF8", fat: "#FBBF24", carbs: "#FB7185" };
+const COLORS = { kcal: "#006B5E", protein: "#3B6FD8", fat: "#D99A1E", carbs: "#E0603F" };
 
 const SwapDialog = ({ meal, onClose }: { meal: ViewMeal | null; onClose: () => void }) => {
   const { t, lang } = usePrefs();
@@ -49,7 +49,7 @@ const SwapDialog = ({ meal, onClose }: { meal: ViewMeal | null; onClose: () => v
                   type="button"
                   disabled={swap.isPending}
                   onClick={() => choose(a.recipeId)}
-                  className="flex w-full items-center gap-3 rounded-xl border border-slate-100 p-3 text-left transition hover:border-brand-300 hover:bg-brand-50/50 dark:border-slate-800 dark:hover:bg-brand-900/20"
+                  className="flex w-full items-center gap-3 rounded-lg border border-line p-3 text-left transition hover:border-brand-300 hover:bg-brand-50/50 dark:border-[#25322C] dark:hover:bg-brand-900/20"
                 >
                   <span className="text-3xl" aria-hidden="true">
                     {a.recipe.emoji}
@@ -93,7 +93,7 @@ const MealCard = ({ meal, onSwap }: { meal: ViewMeal; onSwap: () => void }) => {
   return (
     <Card className={clsx("p-4 transition", meal.eaten && "opacity-70")}>
       <div className="flex items-start gap-4">
-        <div className={clsx("flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-4xl", SLOT_TILE[meal.slot])} aria-hidden="true">
+        <div className={clsx("flex h-16 w-16 shrink-0 items-center justify-center rounded-lg text-4xl", SLOT_TILE[meal.slot])} aria-hidden="true">
           {r?.emoji}
         </div>
         <div className="min-w-0 flex-1">
@@ -121,7 +121,7 @@ const MealCard = ({ meal, onSwap }: { meal: ViewMeal; onSwap: () => void }) => {
           )}
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 dark:border-[#25322C]">
         <Button size="sm" variant="secondary" onClick={onSwap} disabled={meal.locked}>
           🔄 {t("plan.swap")}
         </Button>
@@ -129,7 +129,7 @@ const MealCard = ({ meal, onSwap }: { meal: ViewMeal; onSwap: () => void }) => {
           {meal.locked ? "🔓" : "🔒"} {meal.locked ? t("plan.unlock") : t("plan.lock")}
         </Button>
         <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm font-medium">
-          <input type="checkbox" className="h-5 w-5 accent-brand-500" checked={meal.eaten} onChange={(e) => patch.mutate({ mealId: meal.id, patch: { eaten: e.target.checked } })} />
+          <input type="checkbox" className="h-5 w-5 accent-brand-600" checked={meal.eaten} onChange={(e) => patch.mutate({ mealId: meal.id, patch: { eaten: e.target.checked } })} />
           {t("plan.eaten")}
         </label>
       </div>
@@ -247,7 +247,7 @@ const Generator = ({ onDone, defaults }: { onDone: () => void; defaults: { goal:
             </select>
           </Field>
           <Field label={`${t("plan.days")}: ${days}`} htmlFor="g-days">
-            <input id="g-days" type="range" min={1} max={14} value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-full accent-brand-500" aria-valuetext={`${days}`} />
+            <input id="g-days" type="range" min={1} max={14} value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-full accent-brand-600" aria-valuetext={`${days}`} />
           </Field>
           <Field label={t("profile.meals")} htmlFor="g-meals">
             <select id="g-meals" className="input" value={meals} onChange={(e) => setMeals(Number(e.target.value))}>
@@ -379,8 +379,8 @@ export default function PlanPage() {
                     type="button"
                     onClick={() => setDayIndex(d.dayIndex)}
                     className={clsx(
-                      "flex min-w-[4.5rem] flex-col items-center rounded-2xl border px-3 py-2.5 transition",
-                      d.dayIndex === dayIndex ? "border-brand-500 bg-brand-500 text-white shadow-soft" : "border-slate-200 bg-white hover:border-brand-300 dark:border-slate-700 dark:bg-slate-900",
+                      "flex min-w-[4.5rem] flex-col items-center rounded-lg border px-3 py-2.5 transition",
+                      d.dayIndex === dayIndex ? "border-brand-600 bg-brand-600 text-white " : "border-line bg-white hover:border-brand-300 dark:border-[#25322C] dark:bg-slate-900",
                     )}
                   >
                     <span className="text-xs font-semibold opacity-80">{fmtDate(d.date, lang, { weekday: "short" })}</span>

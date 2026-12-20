@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 export const ThemeToggle = () => {
   const { dark, toggleDark, t } = usePrefs();
   return (
-    <button type="button" onClick={toggleDark} className="btn-ghost h-10 w-10 rounded-xl p-0 text-lg" aria-label={t("common.toggleTheme")} aria-pressed={dark} title={t("common.toggleTheme")}>
+    <button type="button" onClick={toggleDark} className="btn-ghost h-10 w-10 rounded-lg p-0 text-lg" aria-label={t("common.toggleTheme")} aria-pressed={dark} title={t("common.toggleTheme")}>
       {dark ? "☀️" : "🌙"}
     </button>
   );
@@ -20,14 +20,14 @@ export const LangToggle = () => {
     if (status === "authed") await api("/settings", { method: "PATCH", body: { language: l } }).catch(() => undefined);
   };
   return (
-    <div className="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-bold dark:bg-slate-800" role="group" aria-label={t("common.language")}>
+    <div className="inline-flex rounded-md border border-line p-0.5 text-xs font-semibold dark:border-[#25322C]" role="group" aria-label={t("common.language")}>
       {(["en", "ru"] as Lang[]).map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => switchTo(l)}
           aria-pressed={lang === l}
-          className={`rounded-lg px-2.5 py-1.5 transition ${lang === l ? "bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-white" : "text-slate-500"}`}
+          className={`rounded px-2 py-1.5 uppercase transition ${lang === l ? "bg-brand-50 text-brand-700 dark:bg-[#1A9A87]/20 dark:text-[#8fe3d5]" : "text-muted hover:text-ink"}`}
         >
           {l}
         </button>

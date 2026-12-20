@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { Logo } from "../components/Logo";
+import { LogoMark } from "../components/Logo";
 import { LangToggle } from "../components/Toggles";
 import { Button, Disclaimer, Field, errorText } from "../components/ui";
 import { ApiError } from "../lib/api";
@@ -56,18 +56,22 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   };
 
   return (
-    <div className="dark relative flex min-h-screen flex-col overflow-hidden bg-[#06120D] text-white">
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute left-1/2 top-[-6rem] h-[28rem] w-[50rem] -translate-x-1/2 rounded-full bg-brand-500/25 blur-[110px]" />
-        <div className="absolute bottom-[-8rem] right-[-4rem] h-[22rem] w-[26rem] rounded-full bg-fat/15 blur-[110px]" />
-      </div>
-      <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5">
-        <Logo />
+    <div className="landing dark relative flex min-h-screen flex-col overflow-hidden bg-night text-slate-50">
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(90% 900px at 0% 30%, rgba(2,151,222,0.36), transparent 85%), radial-gradient(75% 800px at 100% 70%, rgba(252,115,77,0.32), transparent 85%)" }}
+        aria-hidden="true"
+      />
+      <header className="relative mx-auto flex w-full max-w-[1216px] items-center justify-between px-4 py-6">
+        <Link to="/" className="flex items-center gap-2.5 text-[1.4rem] font-bold tracking-tight" aria-label="NutriPlan">
+          <LogoMark size={28} color="#FC734D" />
+          NutriPlan
+        </Link>
         <LangToggle />
       </header>
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-16">
-        <div className="card !bg-[#0B1C15]/80 p-6 backdrop-blur-xl sm:p-8">
-          <h1 className="text-3xl font-bold tracking-tight">{isRegister ? t("auth.registerTitle") : t("auth.loginTitle")}</h1>
+        <div className="card p-6 sm:p-8">
+          <h1 className="text-3xl font-[450] tracking-[-0.03em]">{isRegister ? t("auth.registerTitle") : t("auth.loginTitle")}</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{isRegister ? t("auth.registerSub") : t("auth.loginSub")}</p>
           <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
             <Field label={t("auth.email")} htmlFor="email" error={errors.email?.message}>
@@ -93,7 +97,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
           <div className="mt-5 space-y-3 text-center text-sm">
             <p className="text-slate-500">
               {isRegister ? t("auth.haveAccount") : t("auth.noAccount")}{" "}
-              <Link to={isRegister ? "/login" : "/register"} className="font-semibold text-[#F6C45B] hover:underline">
+              <Link to={isRegister ? "/login" : "/register"} className="font-semibold text-coral hover:underline">
                 {isRegister ? t("auth.login") : t("auth.register")}
               </Link>
             </p>

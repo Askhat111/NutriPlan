@@ -57,13 +57,13 @@ export const SkeletonList = ({ rows = 3, height = "h-24" }: { rows?: number; hei
 );
 
 export const EmptyState = ({ emoji, title, text, action }: { emoji: string; title: string; text?: string; action?: ReactNode }) => (
-  <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
-    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-4xl dark:bg-brand-900/50" aria-hidden="true">
+  <div className="card flex flex-col items-start gap-1.5 px-6 py-7">
+    <div className="mb-1 text-2xl" aria-hidden="true">
       {emoji}
     </div>
-    <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
-    {text && <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">{text}</p>}
-    {action}
+    <h3 className="font-semibold text-ink dark:text-white">{title}</h3>
+    {text && <p className="max-w-xl text-sm text-muted dark:text-slate-400">{text}</p>}
+    {action && <div className="mt-3">{action}</div>}
   </div>
 );
 
@@ -95,11 +95,11 @@ export const ErrorState = ({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 export const Badge = ({ children, tone = "slate", className }: { children: ReactNode; tone?: "slate" | "green" | "amber" | "red" | "blue" | "violet"; className?: string }) => {
   const tones = {
-    slate: "bg-ink/5 text-ink/70 dark:bg-slate-800 dark:text-slate-300",
-    green: "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200",
+    slate: "bg-ink/5 text-muted dark:bg-white/10 dark:text-slate-300",
+    green: "bg-brand-50 text-brand-700 dark:bg-[#1A9A87]/20 dark:text-[#8fe3d5]",
     amber: "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200",
     red: "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-200",
-    blue: "bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-200",
+    blue: "bg-sky-50 text-protein dark:bg-sky-900/30 dark:text-sky-200",
     violet: "bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-200",
   };
   return <span className={clsx("badge", tones[tone], className)}>{children}</span>;
@@ -112,10 +112,10 @@ export const AiBadge = () => {
 
 export const ProgressBar = ({ value, max, tone = "brand", label }: { value: number; max: number; tone?: "brand" | "amber" | "sky" | "rose"; label?: string }) => {
   const p = max > 0 ? Math.min(100, (value / max) * 100) : 0;
-  const colors = { brand: "bg-brand-500", amber: "bg-fat", sky: "bg-protein", rose: "bg-carbs" };
+  const colors = { brand: "bg-brand-600", amber: "bg-fat", sky: "bg-protein", rose: "bg-carbs" };
   return (
     <div
-      className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+      className="h-1.5 w-full overflow-hidden rounded-full bg-ink/10 dark:bg-white/10"
       role="progressbar"
       aria-valuenow={Math.round(value)}
       aria-valuemin={0}
@@ -146,14 +146,14 @@ export const Modal = ({ open, onClose, title, children, wide }: { open: boolean;
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={clsx("card max-h-[92vh] w-full overflow-y-auto rounded-b-none p-5 shadow-lift sm:rounded-b-[1.25rem]", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}
+        className={clsx("card max-h-[92vh] w-full overflow-y-auto rounded-b-none p-5 shadow-lift sm:rounded-b-lg", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-lg font-bold">{title}</h2>
@@ -168,7 +168,7 @@ export const Modal = ({ open, onClose, title, children, wide }: { open: boolean;
 };
 
 export const Segmented = <T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string }) => (
-  <div role="radiogroup" aria-label={label} className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+  <div role="radiogroup" aria-label={label} className="inline-flex gap-1">
     {options.map((o) => (
       <button
         key={o.value}
@@ -177,8 +177,8 @@ export const Segmented = <T extends string>({ value, onChange, options, label }:
         aria-checked={value === o.value}
         onClick={() => onChange(o.value)}
         className={clsx(
-          "rounded-lg px-3 py-1.5 text-sm font-semibold transition",
-          value === o.value ? "bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-white" : "text-slate-500 hover:text-slate-800 dark:text-slate-400",
+          "rounded-md border px-3.5 py-2 text-sm font-medium transition",
+          value === o.value ? "border-brand-600 bg-brand-50 text-brand-700 dark:border-[#1A9A87] dark:bg-[#1A9A87]/15 dark:text-[#8fe3d5]" : "border-transparent text-muted hover:text-ink dark:text-slate-400 dark:hover:text-white",
         )}
       >
         {o.label}
@@ -214,17 +214,17 @@ export const MatchBadge = ({ percent }: { percent: number }) => {
 export const Disclaimer = ({ className }: { className?: string }) => {
   const { t } = usePrefs();
   return (
-    <p className={clsx("text-xs leading-relaxed text-slate-500 dark:text-slate-400", className)} role="note">
-      ⚕️ {t("disclaimer")}
+    <p className={clsx("text-xs leading-relaxed text-muted dark:text-slate-400", className)} role="note">
+      {t("disclaimer")}
     </p>
   );
 };
 
 export const PageHeader = ({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) => (
-  <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+  <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
     <div>
       <h1 className="page-title">{title}</h1>
-      {subtitle && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
+      {subtitle && <p className="mt-1 text-[13px] text-muted dark:text-slate-400">{subtitle}</p>}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
   </div>

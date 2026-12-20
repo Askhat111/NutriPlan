@@ -29,7 +29,7 @@ const CookingMode = ({ steps, title, onClose, onFinish }: { steps: string[]; tit
         </Button>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={i + 1}>
-        <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
       </div>
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center text-center">
         <p className="mb-4 text-sm font-semibold text-brand-600">
@@ -176,7 +176,7 @@ export default function RecipeDetailPage() {
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium">{t("recipe.servings")}</span>
-            <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700">
+            <div className="inline-flex items-center rounded-lg border border-line dark:border-[#25322C]">
               <button type="button" className="h-9 w-9 text-lg font-bold" onClick={() => setServings(Math.max(1, n - 1))} aria-label={t("recipe.fewer")}>
                 −
               </button>
@@ -212,7 +212,7 @@ export default function RecipeDetailPage() {
           <ol className="space-y-4">
             {r.steps.map((s, i) => (
               <li key={i} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-white">{i + 1}</span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">{i + 1}</span>
                 <p className="pt-0.5">{s}</p>
               </li>
             ))}

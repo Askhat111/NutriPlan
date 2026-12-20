@@ -1,11 +1,23 @@
 import { Link } from "react-router-dom";
-import { MacroBars } from "../components/MacroBars";
-import { Badge, Card, EmptyState, ErrorState, MacroPills, PageHeader, SkeletonList } from "../components/ui";
+import { Icon } from "../components/Icon";
+import { Badge, EmptyState, ErrorState, MacroPills, PageHeader, ProgressBar, SkeletonList } from "../components/ui";
 import { usePantry, usePatchMeal, usePlan, useProfile, useProgress } from "../hooks/queries";
 import { daysUntil, fmtDate, localName, todayIso } from "../lib/format";
-import { GOAL_EMOJI } from "../lib/types";
 import { useAuth } from "../state/auth";
 import { usePrefs } from "../state/prefs";
+
+const Section = ({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: React.ReactNode; children: React.ReactNode }) => (
+  <section className="border-t border-line py-7 dark:border-[#25322C]">
+    <div className="mb-4 flex items-start justify-between gap-3">
+      <div>
+        <h2 className="section-title">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-[13px] text-muted dark:text-slate-400">{subtitle}</p>}
+      </div>
+      {action}
+    </div>
+    {children}
+  </section>
+);
 
 export default function Dashboard() {
   const { t, lang } = usePrefs();
@@ -34,10 +46,9 @@ export default function Dashboard() {
     );
   }
 
-  const p = profile.data.profile;
   const targets = profile.data.targets!;
   const today = plan.data?.days.find((d) => d.date === todayIso());
-  const eatenTotals = today
+  const eaten = today
     ? today.meals.filter((m) => m.eaten).reduce((a, m) => ({ kcal: a.kcal + m.kcal, protein: a.protein + m.protein, fat: a.fat + m.fat, carbs: a.carbs + m.carbs }), { kcal: 0, protein: 0, fat: 0, carbs: 0 })
     : { kcal: 0, protein: 0, fat: 0, carbs: 0 };
   const expiring = (pantry.data ?? [])
@@ -46,135 +57,142 @@ export default function Dashboard() {
     .filter((x) => x.days <= 3)
     .sort((a, b) => a.days - b.days);
 
+  const macroStats = [
+    { label: t("macro.protein"), v: eaten.protein, target: targets.protein, color: "text-protein" },
+    { label: t("macro.fat"), v: eaten.fat, target: targets.fat, color: "text-fat" },
+    { label: t("macro.carbs"), v: eaten.carbs, target: targets.carbs, color: "text-carbs" },
+  ];
+
   return (
-    <div className="space-y-6">
+    <div>
       <PageHeader
-        title={`${GOAL_EMOJI[p.goal]} ${t("dash.hello")}${user ? `, ${user.email.split("@")[0]}` : ""}`}
+        title={`${t("dash.hello")}${user ? `, ${user.email.split("@")[0]}` : ""}`}
         subtitle={fmtDate(todayIso(), lang, { weekday: "long", day: "numeric", month: "long" })}
         actions={
           <Link to="/app/plan" className="btn-primary">
-            📅 {plan.data ? t("dash.openPlan") : t("dash.createPlan")}
+            <Icon name="plan" size={16} /> {plan.data ? t("dash.openPlan") : t("dash.createPlan")}
           </Link>
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="p-5 lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-bold">{t("dash.today")}</h2>
-            {today && (
-              <Badge tone="green">
-                {today.meals.filter((m) => m.eaten).length}/{today.meals.length} {t("plan.eaten").toLowerCase()}
-              </Badge>
-            )}
+      <div className="card grid divide-y divide-line md:grid-cols-[1.2fr_2fr] md:divide-x md:divide-y-0 dark:divide-[#25322C]">
+        <div className="p-6">
+          <p className="text-sm text-muted dark:text-slate-400">{t("macro.kcal")}</p>
+          <p className="mt-3 text-5xl font-bold leading-none tabular-nums">{Math.round(eaten.kcal)}</p>
+          <p className="mt-3 text-[13px] text-muted dark:text-slate-400">
+            {t("dash.targets")}: {Math.round(targets.kcal)} {t("unit.kcal")}
+          </p>
+          <div className="mt-3">
+            <ProgressBar value={eaten.kcal} max={targets.kcal} label={t("macro.kcal")} />
           </div>
-          {!plan.data && (
-            <EmptyState
-              emoji="🍽️"
-              title={t("dash.noPlan")}
-              text={t("dash.noPlanText")}
-              action={
-                <Link to="/app/plan" className="btn-primary">
-                  {t("dash.createPlan")}
-                </Link>
-              }
-            />
-          )}
-          {plan.data && !today && (
-            <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              {t("dash.noToday")}{" "}
-              <Link to="/app/plan" className="font-semibold text-brand-600 underline">
-                {t("dash.openPlan")}
-              </Link>
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-line dark:divide-[#25322C]">
+          {macroStats.map((m) => (
+            <div key={m.label} className="p-6">
+              <p className="text-sm text-muted dark:text-slate-400">{m.label}</p>
+              <p className={`mt-4 text-2xl font-semibold tabular-nums ${m.color}`}>{Math.round(m.v)} {t("unit.G")}</p>
+              <p className="mt-1 text-[13px] text-muted dark:text-slate-400">/ {Math.round(m.target)} {t("unit.G")}</p>
             </div>
-          )}
-          {today && (
-            <ul className="space-y-3">
-              {today.meals.map((m) => (
-                <li key={m.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
-                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${{ BREAKFAST: "tile-butter", LUNCH: "tile-sprout", DINNER: "tile-berry", SNACK: "tile-tomato" }[m.slot]}`} aria-hidden="true">
-                    {m.recipe?.emoji}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-slate-400">{t(`slot.${m.slot}` as never)}</p>
-                    <Link to={`/app/recipes/${m.recipeId}`} className={`block truncate font-semibold hover:text-brand-600 ${m.eaten ? "line-through opacity-60" : ""}`}>
-                      {m.recipe ? localName(m.recipe, lang) : ""}
-                    </Link>
-                    <MacroPills kcal={m.kcal} protein={m.protein} fat={m.fat} carbs={m.carbs} compact />
-                  </div>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-                    <input
-                      type="checkbox"
-                      className="h-5 w-5 accent-brand-500"
-                      checked={m.eaten}
-                      onChange={(e) => patch.mutate({ mealId: m.id, patch: { eaten: e.target.checked } })}
-                      aria-label={`${t("plan.eaten")}: ${m.recipe ? localName(m.recipe, lang) : ""}`}
-                    />
-                    <span className="hidden sm:inline">{t("plan.eaten")}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <div className="space-y-6">
-          <Card className="p-5">
-            <h2 className="mb-4 font-bold">{t("dash.targets")}</h2>
-            <MacroBars totals={eatenTotals} targets={targets} />
-            <p className="mt-3 text-xs text-slate-500">{t("dash.targetsHint")}</p>
-          </Card>
-          <Card className="flex items-center gap-4 p-5">
-            <div className="text-4xl" aria-hidden="true">
-              🔥
-            </div>
-            <div>
-              <div className="text-3xl font-extrabold">{progress.data?.adherence.streak ?? 0}</div>
-              <div className="text-sm text-slate-500">{t("dash.streak")}</div>
-            </div>
-          </Card>
+          ))}
         </div>
       </div>
+      <p className="mt-3 pb-7 text-[13px] text-muted dark:text-slate-400">{t("dash.targetsHint")}</p>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-bold">⏳ {t("dash.expiring")}</h2>
-            <Link to="/app/pantry" className="text-sm font-semibold text-brand-600">
-              {t("nav.pantry")} →
+      <Section
+        title={t("dash.today")}
+        subtitle={today ? `${today.meals.filter((m) => m.eaten).length}/${today.meals.length} ${t("plan.eaten").toLowerCase()}` : undefined}
+        action={
+          <Link to="/app/plan" className="text-sm font-semibold text-brand-700 hover:underline dark:text-[#6fd6c6]">
+            {t("dash.openPlan")}
+          </Link>
+        }
+      >
+        {!plan.data && (
+          <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
+            <div>
+              <p className="font-semibold">{t("dash.noPlan")}</p>
+              <p className="text-sm text-muted dark:text-slate-400">{t("dash.noPlanText")}</p>
+            </div>
+            <Link to="/app/plan" className="btn-primary">
+              {t("dash.createPlan")}
             </Link>
           </div>
-          {pantry.isLoading && <SkeletonList rows={2} height="h-10" />}
-          {!pantry.isLoading && expiring.length === 0 && <p className="text-sm text-slate-500">{t("dash.nothingExpiring")}</p>}
-          <ul className="space-y-2">
-            {expiring.slice(0, 5).map(({ item, days }) => (
-              <li key={item.id} className="flex items-center justify-between rounded-xl bg-amber-50 px-3 py-2 text-sm dark:bg-amber-900/20">
-                <span>
-                  {item.product.emoji} {localName(item.product, lang)}
+        )}
+        {plan.data && !today && <p className="text-sm text-muted dark:text-slate-400">{t("dash.noToday")}</p>}
+        {today && (
+          <ul className="space-y-2.5">
+            {today.meals.map((m) => (
+              <li key={m.id} className="card flex items-center gap-4 p-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-brand-50 text-2xl dark:bg-[#1A9A87]/15" aria-hidden="true">
+                  {m.recipe?.emoji}
                 </span>
-                <Badge tone={days < 0 ? "red" : "amber"}>{days < 0 ? t("pantry.expired") : days === 0 ? t("pantry.today") : t("pantry.inDays", { n: days })}</Badge>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-muted dark:text-slate-400">{t(`slot.${m.slot}` as never)}</p>
+                  <Link to={`/app/recipes/${m.recipeId}`} className={`block truncate font-semibold hover:text-brand-700 ${m.eaten ? "line-through opacity-60" : ""}`}>
+                    {m.recipe ? localName(m.recipe, lang) : ""}
+                  </Link>
+                  <div className="mt-1">
+                    <MacroPills kcal={m.kcal} protein={m.protein} fat={m.fat} carbs={m.carbs} compact />
+                  </div>
+                </div>
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5 accent-[#006B5E]"
+                    checked={m.eaten}
+                    onChange={(e) => patch.mutate({ mealId: m.id, patch: { eaten: e.target.checked } })}
+                    aria-label={`${t("plan.eaten")}: ${m.recipe ? localName(m.recipe, lang) : ""}`}
+                  />
+                  <span className="hidden sm:inline">{t("plan.eaten")}</span>
+                </label>
               </li>
             ))}
           </ul>
-        </Card>
-        <Card className="p-5">
-          <h2 className="mb-3 font-bold">⚡ {t("dash.quick")}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <Link to="/app/cook" className="btn-secondary">
-              🥘 {t("nav.cook")}
+        )}
+      </Section>
+
+      <Section
+        title={t("dash.expiring")}
+        action={
+          <Link to="/app/pantry" className="text-sm font-semibold text-brand-700 hover:underline dark:text-[#6fd6c6]">
+            {t("nav.pantry")}
+          </Link>
+        }
+      >
+        {pantry.isLoading && <SkeletonList rows={2} height="h-12" />}
+        {!pantry.isLoading && expiring.length === 0 && <p className="text-sm text-muted dark:text-slate-400">{t("dash.nothingExpiring")}</p>}
+        <ul className="space-y-2">
+          {expiring.slice(0, 5).map(({ item, days }) => (
+            <li key={item.id} className="card flex items-center justify-between px-4 py-3 text-sm">
+              <span>
+                <span aria-hidden="true">{item.product.emoji} </span>
+                {localName(item.product, lang)}
+              </span>
+              <Badge tone={days < 0 ? "red" : "amber"}>{days < 0 ? t("pantry.expired") : days === 0 ? t("pantry.today") : t("pantry.inDays", { n: days })}</Badge>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title={t("dash.quick")}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {(
+            [
+              { to: "/app/cook", icon: "cook", label: t("nav.cook") },
+              { to: "/app/shopping", icon: "shopping", label: t("nav.shopping") },
+              { to: "/app/recipes", icon: "recipes", label: t("nav.recipes") },
+              { to: "/app/progress", icon: "progress", label: `${t("nav.progress")} · ${progress.data?.adherence.streak ?? 0} ${t("dash.streak")}` },
+            ] as const
+          ).map((l) => (
+            <Link key={l.to} to={l.to} className="card flex items-center gap-3 p-4 font-medium transition hover:border-brand-600">
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-50 text-brand-700 dark:bg-[#1A9A87]/15 dark:text-[#8fe3d5]">
+                <Icon name={l.icon} size={18} />
+              </span>
+              <span className="text-sm">{l.label}</span>
             </Link>
-            <Link to="/app/shopping" className="btn-secondary">
-              🛒 {t("nav.shopping")}
-            </Link>
-            <Link to="/app/recipes" className="btn-secondary">
-              🍳 {t("nav.recipes")}
-            </Link>
-            <Link to="/app/progress" className="btn-secondary">
-              📈 {t("nav.progress")}
-            </Link>
-          </div>
-        </Card>
-      </div>
+          ))}
+        </div>
+      </Section>
     </div>
   );
 }

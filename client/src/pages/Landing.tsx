@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Logo } from "../components/Logo";
-import { PlateRing } from "../components/PlateRing";
+import { LogoMark } from "../components/Logo";
+import { Icon } from "../components/Icon";
 import { LangToggle } from "../components/Toggles";
 import { Button, Chip, Disclaimer, ErrorState, MacroPills, MatchBadge, Skeleton } from "../components/ui";
 import { api } from "../lib/api";
@@ -190,16 +190,32 @@ const Demo = ({ initialGoal }: { initialGoal: Goal }) => {
   );
 };
 
-const SAMPLE_TARGETS = { kcal: 1910, protein: 102, fat: 64, carbs: 243 };
-const SAMPLE_TOTALS = { kcal: 1468, protein: 92, fat: 51, carbs: 172 };
-const SAMPLE_MEALS = [
-  { slot: "BREAKFAST", emoji: "🍳", en: "Shakshuka", ru: "Шакшука", kcal: 550, tile: "tile-butter" },
-  { slot: "LUNCH", emoji: "🍲", en: "Red lentil soup", ru: "Суп из красной чечевицы", kcal: 707, tile: "tile-tomato" },
-  { slot: "SNACK", emoji: "🍎", en: "Apple with peanut butter", ru: "Яблоко с арахисовой пастой", kcal: 211, tile: "tile-sprout" },
+const BG =
+  "radial-gradient(100% 1100px at 50% 1000px, rgba(2,151,222,0.44), transparent 85%), radial-gradient(90% 1400px at 0% 42%, rgba(2,151,222,0.376), transparent 85%), radial-gradient(75% 1200px at 100% 62%, rgba(252,115,77,0.345), transparent 85%), radial-gradient(70% 700px at 50% 760px, rgba(252,115,77,0.30), transparent 85%), radial-gradient(80% 900px at 15% 3200px, rgba(2,151,222,0.30), transparent 85%)";
+
+const PARTICLES = [
+  ["7%", "170px", 8],
+  ["93%", "210px", 10],
+  ["12%", "560px", 6],
+  ["87%", "470px", 12],
+  ["4%", "820px", 8],
+  ["96%", "900px", 8],
 ] as const;
 
+const Eyebrow = ({ children, center }: { children: React.ReactNode; center?: boolean }) => (
+  <p className={`text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80 ${center ? "text-center" : ""}`}>{children}</p>
+);
+
+const SerifLine = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <span className={`font-serif font-normal italic ${className}`}>{children}</span>;
+
+const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a href={href} className="rounded-xl px-4 py-2.5 text-[15px] font-medium text-white/90 transition hover:bg-white/10">
+    {children}
+  </a>
+);
+
 export default function Landing() {
-  const { t, lang } = usePrefs();
+  const { t } = usePrefs();
   const { enterGuest } = useAuth();
   const nav = useNavigate();
   const [goal, setGoal] = useState<Goal>("WEIGHT_LOSS");
@@ -208,151 +224,171 @@ export default function Landing() {
     nav("/app/profile");
   };
   const steps = [
-    { n: "1", icon: "🧺", title: t("landing.step1.title"), text: t("landing.step1.text") },
-    { n: "2", icon: "🎯", title: t("landing.step2.title"), text: t("landing.step2.text") },
-    { n: "3", icon: "📅", title: t("landing.step3.title"), text: t("landing.step3.text") },
-  ];
+    { icon: "basket", title: t("landing.step1.title"), text: t("landing.step1.text") },
+    { icon: "target", title: t("landing.step2.title"), text: t("landing.step2.text") },
+    { icon: "plan", title: t("landing.step3.title"), text: t("landing.step3.text") },
+  ] as const;
+  const pickGoal = (g: Goal) => {
+    setGoal(g);
+    document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <div className="dark min-h-screen overflow-x-clip bg-[#06120D] text-white">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[52rem] overflow-hidden" aria-hidden="true">
-        <div className="absolute left-1/2 top-[8rem] h-[34rem] w-[62rem] -translate-x-1/2 rounded-full bg-brand-500/25 blur-[120px]" />
-        <div className="absolute left-[58%] top-[26rem] h-[22rem] w-[30rem] -translate-x-1/2 rounded-full bg-fat/20 blur-[110px]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_60%,#06120D)]" />
-      </div>
+    <div className="landing dark relative min-h-screen overflow-x-clip bg-night text-slate-50">
+      <div className="pointer-events-none absolute inset-0" style={{ background: BG }} aria-hidden="true" />
+      {PARTICLES.map(([x, y, size], i) => (
+        <span key={i} className="pointer-events-none absolute bg-white/15" style={{ left: x, top: y, width: size, height: size }} aria-hidden="true" />
+      ))}
 
-      <header className="sticky top-4 z-30 px-4">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border border-white/10 bg-[#0B1C15]/70 pl-5 pr-2 backdrop-blur-xl">
-          <Logo />
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Sections">
-            <a href="#how" className="rounded-full px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white">
-              {t("landing.how")}
-            </a>
-            <a href="#goals" className="rounded-full px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white">
-              {t("landing.goals")}
-            </a>
-            <a href="#demo" className="rounded-full px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white">
-              {t("landing.seeDemo")}
-            </a>
+      <header className="sticky top-5 z-30 px-4">
+        <div className="mx-auto flex h-[78px] max-w-[1216px] items-center justify-between rounded-full border border-white/10 bg-[#07111a]/85 pl-7 pr-4 backdrop-blur-xl">
+          <Link to="/" className="flex items-center gap-2.5 text-[1.4rem] font-bold tracking-tight" aria-label="NutriPlan">
+            <LogoMark size={28} color="#FC734D" />
+            NutriPlan
+          </Link>
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Sections">
+            <NavLink href="#top">{t("nav.home")}</NavLink>
+            <NavLink href="#goals">{t("landing.goals")}</NavLink>
+            <NavLink href="#how">{t("landing.how")}</NavLink>
+            <NavLink href="#demo">{t("landing.seeDemo")}</NavLink>
           </nav>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <LangToggle />
-            <Link to="/login" className="btn-ghost hidden !text-white/80 hover:!bg-white/5 sm:inline-flex">
+            <Link to="/login" className="hidden h-[46px] items-center rounded-lg bg-white px-5 text-[15px] font-semibold text-[#0b2a5b] hover:bg-slate-100 sm:inline-flex">
               {t("auth.login")}
             </Link>
-            <Link to="/register" className="btn-primary !rounded-full">
-              {t("landing.cta")}
+            <Link to="/register" className="inline-flex h-[46px] items-center gap-2 rounded-lg bg-coral px-5 text-[15px] font-semibold text-[#1c0c06] hover:bg-[#ff8761]">
+              {t("landing.cta")} <Icon name="arrow" size={16} strokeWidth={2.2} />
             </Link>
           </div>
         </div>
       </header>
 
-      <section className="relative z-10 mx-auto max-w-5xl px-4 pb-10 pt-16 text-center md:pt-24">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm text-white/80">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-400" aria-hidden="true" />
-          {t("landing.badge")}
-        </span>
-        <h1 className="mt-7 text-balance text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
+      <section id="top" className="relative z-10 mx-auto max-w-[1216px] px-4 pb-24 pt-20 text-center md:pt-28">
+        <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/85">
+          <Icon name="sparkle" size={15} /> {t("landing.badge")}
+        </p>
+        <h1 className="mx-auto mt-8 max-w-[980px] text-balance text-[2.75rem] font-[450] leading-[1.08] tracking-[-0.035em] text-white sm:text-6xl md:text-[5.25rem]">
           {t("landing.title1")}
           <br />
-          <span className="font-serif font-medium italic text-[#F6C45B]">{t("landing.title2")}</span>
+          <SerifLine className="text-coral">{t("landing.title2")}</SerifLine>
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/70 md:text-lg">{t("landing.subtitle")}</p>
+        <p className="mx-auto mt-7 max-w-[640px] text-lg leading-relaxed text-slate-200">{t("landing.subtitle")}</p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/register" className="btn !min-h-[3.25rem] !rounded-xl bg-[#F6C45B] px-7 text-base text-[#2a1d00] hover:bg-[#ffd36f]">
-            {t("landing.cta")}
+          <Link to="/register" className="inline-flex h-[52px] items-center gap-2.5 rounded-lg bg-coral px-6 text-base font-semibold text-[#1c0c06] hover:bg-[#ff8761]">
+            {t("landing.cta")} <Icon name="arrow" size={17} strokeWidth={2.2} />
           </Link>
-          <button type="button" onClick={startGuest} className="btn !min-h-[3.25rem] rounded-xl px-7 text-base text-white ring-1 ring-white/20 hover:bg-white/10">
-            {t("auth.tryGuest")}
+          <button type="button" onClick={startGuest} className="inline-flex h-[52px] items-center gap-2.5 rounded-lg border border-white/25 bg-white/10 px-6 text-base font-semibold text-white hover:bg-white/15">
+            {t("auth.tryGuest")} <Icon name="arrowRight" size={17} strokeWidth={2.2} />
           </button>
         </div>
 
-        <div className="mx-auto mt-16 max-w-4xl rounded-[1.75rem] border border-white/10 bg-white/[0.05] p-3 text-left shadow-[0_40px_120px_-30px_rgba(31,160,106,0.55)] backdrop-blur sm:p-5">
-          <div className="grid items-center gap-6 rounded-2xl bg-[#0B1C15] p-5 sm:grid-cols-[auto_1fr] sm:p-7">
-            <div className="mx-auto">
-              <PlateRing totals={SAMPLE_TOTALS} targets={SAMPLE_TARGETS} size={208} sub={`/ ${SAMPLE_TARGETS.kcal} ${t("unit.kcal")}`} label={t("dash.today")} />
-            </div>
-            <div>
-              <p className="mb-3 text-sm font-semibold text-white/60">{t("dash.today")}</p>
-              <ul className="space-y-2.5">
-                {SAMPLE_MEALS.map((m) => (
-                  <li key={m.en} className="flex items-center gap-3 rounded-xl bg-white/[0.05] p-2.5 pr-4">
-                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${m.tile}`} aria-hidden="true">
-                      {m.emoji}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-xs text-white/50">{t(`slot.${m.slot}` as never)}</span>
-                      <span className="block truncate font-semibold">{lang === "ru" ? m.ru : m.en}</span>
-                    </span>
-                    <span className="text-sm font-semibold tabular-nums text-white/80">
-                      {m.kcal} {t("unit.kcal")}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <div className="relative mx-auto mt-20 h-[270px] w-[230px]" aria-hidden="true">
+          <div className="absolute inset-0 rotate-[-8deg] rounded-2xl border border-white/20" />
+          <div className="absolute inset-0 rotate-[7deg] rounded-2xl border border-white/20" />
+          <div className="float-card absolute inset-0 flex flex-col items-center justify-center gap-5 rounded-2xl border border-sky-500/40 bg-[#0a131c] shadow-lift" style={{ ["--r" as string]: "3deg" }}>
+            <Icon name="plate" size={72} className="text-coral" strokeWidth={1.4} />
           </div>
+          <p className="absolute -bottom-9 left-1/2 w-72 -translate-x-1/2 text-[11px] font-medium uppercase tracking-[0.28em] text-white/55">{t("landing.stack")}</p>
         </div>
       </section>
 
-      <section id="how" className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-4 py-20" aria-labelledby="how-title">
-        <h2 id="how-title" className="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">
-          {t("landing.how")}
-        </h2>
-        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-3">
-          {steps.map((s) => (
-            <div key={s.n} className="bg-[#08170F] p-7">
-              <div className="flex items-center justify-between">
-                <span className="font-serif text-5xl italic text-[#F6C45B]">{s.n}</span>
-                <span className="text-3xl" aria-hidden="true">
-                  {s.icon}
+      <section id="goals" className="relative z-10 mx-auto max-w-[1216px] scroll-mt-28 px-4 py-16" aria-labelledby="goals-title">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Eyebrow>{t("landing.goalsEyebrow")}</Eyebrow>
+            <h2 id="goals-title" className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-200 md:text-[2.6rem]">
+              {t("landing.goals")}
+            </h2>
+          </div>
+          <a href="#demo" className="inline-flex items-center gap-2 text-base font-medium text-sky-300 underline underline-offset-4 hover:text-white">
+            {t("landing.seeDemo")} <Icon name="arrow" size={16} />
+          </a>
+        </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {GOALS.map((g) => (
+            <button key={g} type="button" onClick={() => pickGoal(g)} className="group flex flex-col rounded-xl border border-glassline bg-glass p-2 text-left shadow-lift transition hover:-translate-y-1 hover:border-sky-500/60">
+              <div className="relative flex h-36 items-start overflow-hidden rounded-lg bg-[#123339]/80 p-4">
+                <span className="relative z-10 text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-300">{t(`goal.${g}` as never)}</span>
+                <svg className="absolute -bottom-12 left-1/2 -translate-x-1/2" width="180" height="180" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                  <circle cx="90" cy="90" r="70" stroke="rgba(252,115,77,0.35)" strokeWidth="16" />
+                </svg>
+                <span className="absolute bottom-4 right-5 text-5xl transition group-hover:scale-110" aria-hidden="true">
+                  {GOAL_EMOJI[g]}
                 </span>
               </div>
-              <h3 className="mt-6 text-lg font-bold">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/65">{s.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="goals" className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-4 py-12" aria-labelledby="goals-title">
-        <h2 id="goals-title" className="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">
-          {t("landing.goals")}
-        </h2>
-        <p className="mt-3 max-w-xl text-white/65">{t("landing.goalsSub")}</p>
-        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {GOALS.map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => {
-                setGoal(g);
-                document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="group flex flex-col items-start justify-start rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left transition hover:border-brand-400/60 hover:bg-white/[0.07]"
-            >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-2xl transition group-hover:scale-110" aria-hidden="true">
-                {GOAL_EMOJI[g]}
-              </span>
-              <h3 className="mt-4 font-bold">{t(`goal.${g}` as never)}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-white/55">{t(`goal.${g}.desc` as never)}</p>
+              <div className="flex flex-1 flex-col p-4 pt-5">
+                <h3 className="text-xl font-semibold text-white">{t(`goal.${g}` as never)}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{t(`goal.${g}.desc` as never)}</p>
+                <div className="mt-5 flex items-center justify-between border-t border-glassline pt-4">
+                  <span className="text-sm text-slate-400">{t("landing.seeDemo")}</span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-coral/15 text-coral transition group-hover:bg-coral group-hover:text-[#1c0c06]">
+                    <Icon name="arrow" size={17} />
+                  </span>
+                </div>
+              </div>
             </button>
           ))}
         </div>
       </section>
 
-      <section id="demo" className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-4 py-20" aria-labelledby="demo-title">
-        <h2 id="demo-title" className="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">
-          {t("landing.demo")}
+      <section id="how" className="relative z-10 mx-auto grid max-w-[1216px] scroll-mt-28 gap-14 px-4 py-24 lg:grid-cols-2" aria-labelledby="how-title">
+        <div>
+          <Eyebrow>{t("landing.stepsEyebrow")}</Eyebrow>
+          <h2 id="how-title" className="mt-4 text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-white md:text-[2.8rem]">
+            {t("landing.stepsTitle1")}
+            <br />
+            <SerifLine>{t("landing.stepsTitle2")}</SerifLine>
+          </h2>
+          <p className="mt-6 max-w-sm text-slate-300">{t("landing.stepsSub")}</p>
+        </div>
+        <ol className="space-y-8">
+          {steps.map((s, i) => (
+            <li key={s.title} className="flex gap-5" style={{ marginLeft: `${i * 34}px` }}>
+              <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl bg-coral/15 text-coral">
+                <Icon name={s.icon} size={22} />
+              </span>
+              <div>
+                <p className="text-sm text-slate-400">{`0${i + 1}`}</p>
+                <h3 className="text-xl font-semibold text-white">{s.title}</h3>
+                <p className="mt-1.5 max-w-md leading-relaxed text-slate-400">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="demo" className="relative z-10 mx-auto max-w-[1216px] scroll-mt-28 px-4 py-10" aria-labelledby="demo-title">
+        <div className="rounded-2xl border border-glassline bg-gradient-to-br from-[#101a24] to-[#16161c] p-6 shadow-lift md:p-12">
+          <Eyebrow>{t("landing.demoEyebrow")}</Eyebrow>
+          <h2 id="demo-title" className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-white md:text-5xl">
+            {t("landing.demo")}
+          </h2>
+          <p className="mb-10 mt-4 max-w-xl text-slate-300">{t("landing.demoSub")}</p>
+          <Demo key={goal} initialGoal={goal} />
+        </div>
+      </section>
+
+      <section className="relative z-10 mx-auto max-w-[1216px] px-4 py-28 text-center">
+        <Eyebrow center>{t("landing.finalEyebrow")}</Eyebrow>
+        <h2 className="mx-auto mt-5 max-w-3xl text-balance text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-slate-100 md:text-5xl">
+          {t("landing.finalTitle1")}
+          <br />
+          <SerifLine>{t("landing.finalTitle2")}</SerifLine>
         </h2>
-        <p className="mb-8 mt-3 max-w-xl text-white/65">{t("landing.demoSub")}</p>
-        <Demo key={goal} initialGoal={goal} />
+        <p className="mx-auto mt-6 max-w-lg text-slate-300">{t("landing.finalText")}</p>
+        <Link to="/register" className="mt-9 inline-flex h-[52px] items-center gap-2.5 rounded-lg bg-coral px-7 text-base font-semibold text-[#1c0c06] hover:bg-[#ff8761]">
+          {t("landing.cta")} <Icon name="arrow" size={17} strokeWidth={2.2} />
+        </Link>
       </section>
 
       <footer className="relative z-10 border-t border-white/10 py-10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 md:flex-row md:items-center md:justify-between">
-          <Logo />
-          <Disclaimer className="max-w-xl !text-white/50" />
+        <div className="mx-auto flex max-w-[1216px] flex-col gap-5 px-4 md:flex-row md:items-center md:justify-between">
+          <Link to="/" className="flex items-center gap-2 text-lg font-bold" aria-label="NutriPlan">
+            <LogoMark size={24} color="#FC734D" />
+            NutriPlan
+          </Link>
+          <Disclaimer className="max-w-xl !text-slate-400" />
         </div>
       </footer>
     </div>

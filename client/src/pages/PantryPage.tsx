@@ -43,7 +43,7 @@ const Row = ({ item }: { item: PantryItem }) => {
   const urgent = d !== null && d <= 3;
   const name = localName(item.product, lang);
   return (
-    <li className={`flex flex-wrap items-center gap-3 rounded-xl border p-3 ${urgent ? "border-amber-200 bg-amber-50/60 dark:border-amber-900/40 dark:bg-amber-900/10" : "border-slate-100 dark:border-slate-800"}`}>
+    <li className={`flex flex-wrap items-center gap-3 rounded-lg border p-3 ${urgent ? "border-amber-200 bg-amber-50/60 dark:border-amber-900/40 dark:bg-amber-900/10" : "border-line dark:border-[#25322C]"}`}>
       <span className="text-2xl" aria-hidden="true">
         {item.product.emoji || CATEGORY_EMOJI[item.product.category]}
       </span>
@@ -173,7 +173,7 @@ export default function PantryPage() {
         <h2 className="font-bold">{t("pantry.add")}</h2>
         <ProductPicker onSelect={select} label={t("pantry.product")} />
         {product && (
-          <form onSubmit={submit} className="space-y-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+          <form onSubmit={submit} className="space-y-4 rounded-lg bg-slate-50 p-4 dark:bg-slate-800/60">
             <p className="font-semibold">
               {product.emoji} {localName(product, lang)}{" "}
               <span className="text-xs font-normal text-slate-500">
@@ -196,7 +196,7 @@ export default function PantryPage() {
               </Field>
               <div className="flex items-end">
                 <label className="flex cursor-pointer items-center gap-2 pb-2.5 text-sm font-medium">
-                  <input type="checkbox" className="h-5 w-5 accent-brand-500" checked={alwaysHave} onChange={(e) => setAlwaysHave(e.target.checked)} />
+                  <input type="checkbox" className="h-5 w-5 accent-brand-600" checked={alwaysHave} onChange={(e) => setAlwaysHave(e.target.checked)} />
                   {t("pantry.alwaysHave")}
                 </label>
               </div>
@@ -212,7 +212,7 @@ export default function PantryPage() {
           </form>
         )}
 
-        <div className="grid gap-4 border-t border-slate-100 pt-4 md:grid-cols-2 dark:border-slate-800">
+        <div className="grid gap-4 border-t border-line pt-4 md:grid-cols-2 dark:border-[#25322C]">
           <div>
             <p className="label">{t("pantry.presets")}</p>
             <div className="flex flex-wrap gap-2">
@@ -244,7 +244,7 @@ export default function PantryPage() {
               </Button>
             </div>
             {candidate && (
-              <div className="mt-2 rounded-xl bg-sky-50 p-3 text-sm dark:bg-sky-900/20">
+              <div className="mt-2 rounded-lg bg-sky-50 p-3 text-sm dark:bg-sky-900/20">
                 <p className="font-semibold">{candidate.name}</p>
                 <p className="text-xs text-slate-500">
                   {candidate.kcal} {t("unit.kcal")} · {t("macro.p")} {candidate.protein} · {t("macro.f")} {candidate.fat} · {t("macro.c")} {candidate.carbs}

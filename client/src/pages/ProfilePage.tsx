@@ -176,8 +176,8 @@ export default function ProfilePage() {
             <legend className="label">{t("profile.sex")}</legend>
             <div className="flex gap-3">
               {(["FEMALE", "MALE"] as Sex[]).map((s) => (
-                <label key={s} className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:border-slate-700 dark:has-[:checked]:bg-brand-900/30">
-                  <input type="radio" value={s} className="accent-brand-500" {...register("sex")} />
+                <label key={s} className="flex flex-1 cursor-pointer items-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm font-medium has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 dark:border-[#25322C] dark:has-[:checked]:bg-brand-900/30">
+                  <input type="radio" value={s} className="accent-brand-600" {...register("sex")} />
                   {t(`sex.${s}` as never)}
                 </label>
               ))}
@@ -230,7 +230,7 @@ export default function ProfilePage() {
                     role="radio"
                     aria-checked={field.value === g}
                     onClick={() => field.onChange(g)}
-                    className={`rounded-xl border p-3 text-left transition ${field.value === g ? "border-brand-500 bg-brand-50 dark:bg-brand-900/30" : "border-slate-200 hover:border-brand-300 dark:border-slate-700"}`}
+                    className={`rounded-lg border p-3 text-left transition ${field.value === g ? "border-brand-600 bg-brand-50 dark:bg-brand-900/30" : "border-line hover:border-brand-300 dark:border-[#25322C]"}`}
                   >
                     <div className="text-2xl" aria-hidden="true">
                       {GOAL_EMOJI[g]}
@@ -271,30 +271,30 @@ export default function ProfilePage() {
           {targets.data ? (
             <>
               <div className="grid grid-cols-2 gap-3 text-center">
-                <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+                <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
                   <div className="text-xs text-slate-500">BMR</div>
                   <div className="text-xl font-bold">{targets.data.targets.bmr}</div>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+                <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
                   <div className="text-xs text-slate-500">TDEE</div>
                   <div className="text-xl font-bold">{targets.data.targets.tdee}</div>
                 </div>
               </div>
-              <div className="rounded-xl bg-brand-500 p-4 text-center text-white">
+              <div className="rounded-lg bg-brand-600 p-4 text-center text-white">
                 <div className="text-xs font-semibold opacity-90">{t("profile.dailyTarget")}</div>
                 <div className="text-4xl font-extrabold">{targets.data.targets.kcal}</div>
                 <div className="text-sm opacity-90">{t("unit.kcal")}</div>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center text-sm">
-                <div className="rounded-xl bg-sky-50 p-2 dark:bg-sky-900/30">
+                <div className="rounded-lg bg-sky-50 p-2 dark:bg-sky-900/30">
                   <div className="font-bold">{targets.data.targets.protein} g</div>
                   <div className="text-xs text-slate-500">{t("macro.protein")}</div>
                 </div>
-                <div className="rounded-xl bg-amber-50 p-2 dark:bg-amber-900/30">
+                <div className="rounded-lg bg-amber-50 p-2 dark:bg-amber-900/30">
                   <div className="font-bold">{targets.data.targets.fat} g</div>
                   <div className="text-xs text-slate-500">{t("macro.fat")}</div>
                 </div>
-                <div className="rounded-xl bg-rose-50 p-2 dark:bg-rose-900/30">
+                <div className="rounded-lg bg-rose-50 p-2 dark:bg-rose-900/30">
                   <div className="font-bold">{targets.data.targets.carbs} g</div>
                   <div className="text-xs text-slate-500">{t("macro.carbs")}</div>
                 </div>

@@ -78,8 +78,8 @@ export default function ProgressPage() {
                 <AreaChart data={points} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#22A06B" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#22A06B" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#006B5E" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#006B5E" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94a3b833" />
@@ -87,7 +87,7 @@ export default function ProgressPage() {
                   <YAxis domain={["dataMin - 2", "dataMax + 2"]} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 8px 24px rgba(0,0,0,.12)" }} />
                   {goalWeight && <ReferenceLine y={conv(goalWeight)} stroke="#64748b" strokeDasharray="5 4" />}
-                  <Area type="monotone" dataKey="weight" name={wUnit} stroke="#22A06B" strokeWidth={3} fill="url(#wg)" dot={{ r: 3 }} />
+                  <Area type="monotone" dataKey="weight" name={wUnit} stroke="#006B5E" strokeWidth={3} fill="url(#wg)" dot={{ r: 3 }} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -137,7 +137,7 @@ export default function ProgressPage() {
                 <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                 <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 8px 24px rgba(0,0,0,.12)" }} />
-                <Bar dataKey="percent" name="%" fill="#22A06B" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="percent" name="%" fill="#006B5E" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -3,17 +3,24 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../state/auth";
 import { usePrefs } from "../state/prefs";
+import { Icon, type IconName } from "./Icon";
 import { Logo } from "./Logo";
-import { LangToggle, ThemeToggle } from "./Toggles";
+import { LangToggle } from "./Toggles";
 import { Disclaimer } from "./ui";
 import type { Keys } from "../i18n";
 
-const MAIN: { to: string; key: Keys; icon: string; end?: boolean }[] = [
-  { to: "/app", key: "nav.home", icon: "🏠", end: true },
-  { to: "/app/plan", key: "nav.plan", icon: "📅" },
-  { to: "/app/pantry", key: "nav.pantry", icon: "🧺" },
-  { to: "/app/recipes", key: "nav.recipes", icon: "🍳" },
-  { to: "/app/shopping", key: "nav.shopping", icon: "🛒" },
+const MAIN: { to: string; key: Keys; icon: IconName; end?: boolean }[] = [
+  { to: "/app", key: "nav.home", icon: "home", end: true },
+  { to: "/app/plan", key: "nav.plan", icon: "plan" },
+  { to: "/app/pantry", key: "nav.pantry", icon: "pantry" },
+  { to: "/app/recipes", key: "nav.recipes", icon: "recipes" },
+  { to: "/app/shopping", key: "nav.shopping", icon: "shopping" },
+];
+
+const RAIL_EXTRA: { to: string; key: Keys; icon: IconName }[] = [
+  { to: "/app/progress", key: "nav.progress", icon: "progress" },
+  { to: "/app/cook", key: "nav.cook", icon: "cook" },
+  { to: "/app/settings", key: "nav.settings", icon: "settings" },
 ];
 
 const UserMenu = () => {
@@ -29,7 +36,8 @@ const UserMenu = () => {
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, []);
-  const item = "block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800";
+  const item = "flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm hover:bg-brand-50 dark:hover:bg-white/5";
+  const initial = (status === "guest" ? "G" : user?.email?.[0] ?? "U").toUpperCase();
   return (
     <div className="relative" ref={ref}>
       <button
@@ -37,30 +45,28 @@ const UserMenu = () => {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-ink ring-1 ring-ink/10 hover:bg-ink/5 dark:text-white dark:ring-white/10 dark:hover:bg-white/5"
+        aria-label={status === "guest" ? t("auth.guest") : user?.email}
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700 hover:bg-brand-200 dark:bg-[#1A9A87]/25 dark:text-[#8fe3d5]"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-700 text-xs font-bold text-white" aria-hidden="true">{(status === "guest" ? "G" : user?.email?.[0] ?? "U").toUpperCase()}</span>
-        <span className="hidden max-w-[8rem] truncate sm:inline">{status === "guest" ? t("auth.guest") : user?.email}</span>
+        {initial}
       </button>
       {open && (
-        <div role="menu" className="card absolute right-0 z-40 mt-2 w-56 p-1.5 shadow-lift dark:bg-[#0E1F17]">
+        <div role="menu" className="card absolute right-0 z-40 mt-2 w-60 p-1.5 shadow-lift">
+          <p className="truncate px-3 py-2 text-xs text-muted">{status === "guest" ? t("auth.guest") : user?.email}</p>
           <Link role="menuitem" to="/app/profile" className={item} onClick={() => setOpen(false)}>
-            👤 {t("nav.profile")}
+            <Icon name="user" size={16} /> {t("nav.profile")}
           </Link>
           <Link role="menuitem" to="/app/progress" className={item} onClick={() => setOpen(false)}>
-            📈 {t("nav.progress")}
+            <Icon name="progress" size={16} /> {t("nav.progress")}
           </Link>
           <Link role="menuitem" to="/app/cook" className={item} onClick={() => setOpen(false)}>
-            🥘 {t("nav.cook")}
+            <Icon name="cook" size={16} /> {t("nav.cook")}
           </Link>
-          <Link role="menuitem" to="/app/settings" className={item} onClick={() => setOpen(false)}>
-            ⚙️ {t("nav.settings")}
-          </Link>
-          <hr className="my-1 border-ink/10 dark:border-white/10" />
+          <hr className="my-1 border-line dark:border-[#25322C]" />
           {status === "guest" ? (
             <>
               <Link role="menuitem" to="/register" className={item} onClick={() => setOpen(false)}>
-                ✨ {t("auth.createAccount")}
+                <Icon name="sparkle" size={16} /> {t("auth.createAccount")}
               </Link>
               <button
                 role="menuitem"
@@ -71,7 +77,7 @@ const UserMenu = () => {
                   nav("/");
                 }}
               >
-                🚪 {t("auth.leaveGuest")}
+                <Icon name="logout" size={16} /> {t("auth.leaveGuest")}
               </button>
             </>
           ) : (
@@ -84,7 +90,7 @@ const UserMenu = () => {
                 nav("/");
               }}
             >
-              🚪 {t("auth.logout")}
+              <Icon name="logout" size={16} /> {t("auth.logout")}
             </button>
           )}
         </div>
@@ -94,16 +100,20 @@ const UserMenu = () => {
 };
 
 export default function Layout() {
-  const { t } = usePrefs();
+  const { t, dark, toggleDark } = usePrefs();
   const { status } = useAuth();
+  const iconBtn = "flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-ink/5 hover:text-ink dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white";
   return (
-    <div className="min-h-screen pb-20 md:pb-0">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">
+    <div className="min-h-screen pb-16 md:pb-0">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
         {t("common.skip")}
       </a>
-      <header className="no-print sticky top-0 z-30 border-b border-ink/10 bg-white/90 backdrop-blur dark:border-white/10 dark:bg-[#07130E]/90">
-        <div className="mx-auto flex h-16 max-w-6xl items-stretch gap-4 px-4"><div className="flex items-center"><Logo to="/app" /></div>
-          <nav className="ml-4 hidden items-stretch gap-1 md:flex" aria-label="Main">
+      <header className="no-print sticky top-0 z-30 border-b border-line bg-white dark:border-[#25322C] dark:bg-[#0C1310]">
+        <div className="flex h-[72px] items-stretch gap-4 px-4 md:px-6">
+          <div className="flex items-center">
+            <Logo to="/app" />
+          </div>
+          <nav className="absolute left-1/2 top-0 hidden h-[72px] -translate-x-1/2 items-stretch gap-1 lg:flex" aria-label="Main">
             {MAIN.map((n) => (
               <NavLink
                 key={n.to}
@@ -111,8 +121,8 @@ export default function Layout() {
                 end={n.end}
                 className={({ isActive }) =>
                   clsx(
-                    "flex items-center border-b-2 px-3.5 text-sm font-semibold transition",
-                    isActive ? "border-brand-600 text-brand-700 dark:border-brand-400 dark:text-brand-300" : "border-transparent text-ink/60 hover:text-ink dark:text-slate-400 dark:hover:text-white",
+                    "flex items-center border-b-2 px-3 text-[15px] font-medium transition",
+                    isActive ? "border-brand-600 text-brand-700 dark:border-[#1A9A87] dark:text-[#6fd6c6]" : "border-transparent text-ink/80 hover:text-brand-700 dark:text-slate-300 dark:hover:text-white",
                   )
                 }
               >
@@ -120,38 +130,66 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2 self-center">
+          <div className="ml-auto flex items-center gap-1 self-center">
             <LangToggle />
-            <ThemeToggle />
+            <button type="button" onClick={toggleDark} className={iconBtn} aria-label={t("common.toggleTheme")} aria-pressed={dark}>
+              <Icon name={dark ? "sun" : "moon"} size={19} />
+            </button>
+            <Link to="/app/settings" className={clsx(iconBtn, "hidden sm:flex")} aria-label={t("nav.settings")}>
+              <Icon name="settings" size={19} />
+            </Link>
             <UserMenu />
           </div>
         </div>
         {status === "guest" && (
-          <div className="border-t border-ink/5 bg-brand-50 px-4 py-1.5 text-center text-xs text-brand-800 dark:border-white/5 dark:bg-brand-900/40 dark:text-brand-100">
+          <div className="border-t border-line bg-brand-50 px-4 py-1.5 text-center text-xs text-brand-800 dark:border-[#25322C] dark:bg-[#1A9A87]/10 dark:text-[#8fe3d5]">
             {t("auth.guestBanner")}{" "}
-            <Link to="/register" className="font-bold underline">
+            <Link to="/register" className="font-semibold underline">
               {t("auth.createAccount")}
             </Link>
           </div>
         )}
       </header>
-      <main id="main" className="mx-auto max-w-6xl px-4 py-6 md:py-8">
-        <Outlet />
-        <div className="mt-12 border-t border-ink/10 pt-4 dark:border-white/10">
-          <Disclaimer />
+
+      <aside className="no-print fixed bottom-0 left-0 top-[72px] z-20 hidden w-[72px] flex-col items-center gap-3 border-r border-line bg-white pt-5 md:flex dark:border-[#25322C] dark:bg-[#0C1310]" aria-label="Sections">
+        {[...MAIN, ...RAIL_EXTRA].map((n, i) => (
+          <NavLink
+            key={n.to}
+            to={n.to}
+            end={"end" in n ? Boolean(n.end) : undefined}
+            title={t(n.key)}
+            aria-label={t(n.key)}
+            className={({ isActive }) =>
+              clsx(
+                "flex h-10 w-10 items-center justify-center rounded-md border transition",
+                i === MAIN.length && "mt-3",
+                isActive ? "border-brand-600 bg-brand-50 text-brand-700 dark:border-[#1A9A87] dark:bg-[#1A9A87]/15 dark:text-[#6fd6c6]" : "border-transparent text-muted hover:bg-ink/5 hover:text-ink dark:text-slate-400 dark:hover:bg-white/5",
+              )
+            }
+          >
+            <Icon name={n.icon} size={20} />
+          </NavLink>
+        ))}
+      </aside>
+
+      <main id="main" className="md:pl-[72px]">
+        <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-10 md:py-8 xl:px-20">
+          <Outlet />
+          <div className="mt-12 border-t border-line pt-4 dark:border-[#25322C]">
+            <Disclaimer />
+          </div>
         </div>
       </main>
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-ink/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-white/10 dark:bg-[#07130E]/95" aria-label="Mobile">
+
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden dark:border-[#25322C] dark:bg-[#0C1310]" aria-label="Mobile">
         {MAIN.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             end={n.end}
-            className={({ isActive }) => clsx("flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold", isActive ? "text-brand-700 dark:text-brand-300" : "text-ink/50 dark:text-slate-400")}
+            className={({ isActive }) => clsx("flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium", isActive ? "text-brand-700 dark:text-[#6fd6c6]" : "text-muted dark:text-slate-400")}
           >
-            <span className="text-xl" aria-hidden="true">
-              {n.icon}
-            </span>
+            <Icon name={n.icon} size={20} />
             {t(n.key)}
           </NavLink>
         ))}
