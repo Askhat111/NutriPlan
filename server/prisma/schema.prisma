@@ -1,0 +1,270 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  ACTIVE
+  VERY_ACTIVE
+}
+
+enum Goal {
+  WEIGHT_LOSS
+  MUSCLE_GAIN
+  MAINTENANCE
+  HEALTHY
+  BUDGET
+  VEGETARIAN
+  HIGH_PROTEIN
+  LOW_CARB
+}
+
+enum Unit {
+  G
+  ML
+  PCS
+}
+
+enum RecipeSource {
+  SEED
+  AI
+  USER
+}
+
+enum MealSlot {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  tokenVersion Int      @default(0)
+  units        String   @default("metric")
+  language     String   @default("en")
+  createdAt    DateTime @default(now())
+
+  profile        Profile?
+  pantry         PantryItem[]
+  recipes        Recipe[]
+  plans          MealPlan[]
+  shoppingItems  ShoppingItem[]
+  weightLogs     WeightLog[]
+  favorites      Favorite[]
+  aiGenerations  AiGeneration[]
+}
+
+model Profile {
+  id           String        @id @default(cuid())
+  userId       String        @unique
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sex          Sex
+  age          Int
+  heightCm     Float
+  weightKg     Float
+  activity     ActivityLevel
+  goal         Goal
+  allergies    String[]
+  dislikedFoods String[]
+  mealsPerDay  Int           @default(3)
+  updatedAt    DateTime      @updatedAt
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  nameRu        String
+  emoji         String   @default("🍽️")
+  category      String
+  kcal          Float
+  protein       Float
+  fat           Float
+  carbs         Float
+  allergens     String[]
+  gramsPerPiece Float?
+  isStaple      Boolean  @default(false)
+  barcode       String?  @unique
+  source        String   @default("seed")
+
+  pantryItems   PantryItem[]
+  ingredients   RecipeIngredient[]
+  shoppingItems ShoppingItem[]
+
+  @@index([category])
+}
+
+model PantryItem {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity   Float
+  unit       Unit      @default(G)
+  expiresAt  DateTime?
+  alwaysHave Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Recipe {
+  id          String       @id @default(cuid())
+  title       String
+  titleRu     String?
+  emoji       String       @default("🍽️")
+  description String?
+  servings    Int          @default(1)
+  timeMinutes Int
+  kcal        Float
+  protein     Float
+  fat         Float
+  carbs       Float
+  tags        String[]
+  mealSlots   MealSlot[]
+  steps       String[]
+  cuisine     String?
+  source      RecipeSource @default(SEED)
+  ownerId     String?
+  owner       User?        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+
+  ingredients RecipeIngredient[]
+  favorites   Favorite[]
+  planMeals   PlanMeal[]
+  generations AiGeneration[]
+
+  @@index([source])
+  @@index([ownerId])
+}
+
+model RecipeIngredient {
+  id         String  @id @default(cuid())
+  recipeId   String
+  recipe     Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product @relation(fields: [productId], references: [id])
+  grams      Float
+  amount     Float
+  unit       Unit    @default(G)
+  fromPantry Boolean @default(false)
+
+  @@index([recipeId])
+}
+
+model MealPlan {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal        Goal
+  mealsPerDay Int
+  pantryOnly  Boolean  @default(false)
+  targetKcal  Float
+  targetProtein Float
+  targetFat   Float
+  targetCarbs Float
+  startDate   DateTime
+  createdAt   DateTime @default(now())
+
+  days          PlanDay[]
+  shoppingItems ShoppingItem[]
+
+  @@index([userId])
+}
+
+model PlanDay {
+  id       String     @id @default(cuid())
+  planId   String
+  plan     MealPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  dayIndex Int
+  date     DateTime
+
+  meals PlanMeal[]
+
+  @@unique([planId, dayIndex])
+}
+
+model PlanMeal {
+  id       String    @id @default(cuid())
+  dayId    String
+  day      PlanDay   @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  slot     MealSlot
+  position Int
+  recipeId String
+  recipe   Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  servings Float     @default(1)
+  locked   Boolean   @default(false)
+  eaten    Boolean   @default(false)
+  eatenAt  DateTime?
+
+  @@index([dayId])
+}
+
+model ShoppingItem {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId    String?
+  plan      MealPlan? @relation(fields: [planId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  category  String
+  amount    Float
+  unit      Unit      @default(G)
+  checked   Boolean   @default(false)
+  bought    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model WeightLog {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weightKg Float
+  date     DateTime
+
+  @@unique([userId, date])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipeId  String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, recipeId])
+}
+
+model AiGeneration {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inputHash String
+  recipeId  String?
+  recipe    Recipe?  @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  cached    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([inputHash])
+}
