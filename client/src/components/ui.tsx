@@ -58,7 +58,7 @@ export const SkeletonList = ({ rows = 3, height = "h-24" }: { rows?: number; hei
 
 export const EmptyState = ({ emoji, title, text, action }: { emoji: string; title: string; text?: string; action?: ReactNode }) => (
   <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
-    <div className="text-5xl" aria-hidden="true">
+    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-4xl dark:bg-brand-900/50" aria-hidden="true">
       {emoji}
     </div>
     <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
@@ -95,7 +95,7 @@ export const ErrorState = ({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 export const Badge = ({ children, tone = "slate", className }: { children: ReactNode; tone?: "slate" | "green" | "amber" | "red" | "blue" | "violet"; className?: string }) => {
   const tones = {
-    slate: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+    slate: "bg-ink/5 text-ink/70 dark:bg-slate-800 dark:text-slate-300",
     green: "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200",
     amber: "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200",
     red: "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-200",
@@ -112,7 +112,7 @@ export const AiBadge = () => {
 
 export const ProgressBar = ({ value, max, tone = "brand", label }: { value: number; max: number; tone?: "brand" | "amber" | "sky" | "rose"; label?: string }) => {
   const p = max > 0 ? Math.min(100, (value / max) * 100) : 0;
-  const colors = { brand: "bg-brand-500", amber: "bg-amber-400", sky: "bg-sky-400", rose: "bg-rose-400" };
+  const colors = { brand: "bg-brand-500", amber: "bg-fat", sky: "bg-protein", rose: "bg-carbs" };
   return (
     <div
       className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
@@ -197,10 +197,10 @@ export const MacroPills = ({ kcal, protein, fat, carbs, compact }: { kcal: numbe
   const { t } = usePrefs();
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
-      <span className="badge bg-slate-900 text-white dark:bg-white dark:text-slate-900">{Math.round(kcal)} {t("unit.kcal")}</span>
-      <span className="badge bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-200">{t("macro.p")} {Math.round(protein)}</span>
-      {!compact && <span className="badge bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200">{t("macro.f")} {Math.round(fat)}</span>}
-      {!compact && <span className="badge bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-200">{t("macro.c")} {Math.round(carbs)}</span>}
+      <span className="badge bg-ink text-white dark:bg-white dark:text-ink">{Math.round(kcal)} {t("unit.kcal")}</span>
+      <span className="badge bg-protein/10 text-[#3550d6] dark:bg-protein/20 dark:text-[#a3b3ff]">{t("macro.p")} {Math.round(protein)}</span>
+      {!compact && <span className="badge bg-fat/20 text-[#9a6a00] dark:bg-fat/20 dark:text-[#f7d27a]">{t("macro.f")} {Math.round(fat)}</span>}
+      {!compact && <span className="badge bg-carbs/10 text-[#c2432a] dark:bg-carbs/20 dark:text-[#f4a393]">{t("macro.c")} {Math.round(carbs)}</span>}
     </div>
   );
 };

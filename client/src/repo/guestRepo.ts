@@ -121,7 +121,7 @@ export const guestRepo: Repo = {
           id: uid(),
           productId: it.product.id,
           product: it.product,
-          quantity: it.alwaysHave ? 0 : it.quantity,
+          quantity: it.alwaysHave ? 0 : Math.round((unit === "PCS" ? it.quantity / (it.product.gramsPerPiece || 100) : it.quantity) * 10) / 10,
           unit,
           alwaysHave: Boolean(it.alwaysHave),
           expiresAt: it.expiresInDays ? addDaysIso(todayIso(), it.expiresInDays) : null,

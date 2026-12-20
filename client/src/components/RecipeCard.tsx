@@ -20,6 +20,8 @@ const TAG_KEYS: Record<string, Keys> = {
   budget: "tag.budget",
 };
 
+const HEAD_TILE: Record<string, string> = { BREAKFAST: "tile-butter", LUNCH: "tile-sprout", DINNER: "tile-berry", SNACK: "tile-tomato" };
+
 export const tagKey = (tag: string): Keys | null => TAG_KEYS[tag] ?? null;
 
 export const FavoriteButton = ({ id, active }: { id: string; active: boolean }) => {
@@ -47,7 +49,7 @@ export const RecipeCard = ({ recipe, favorite, match }: { recipe: RecipeSummary;
   const shownTags = recipe.tags.filter((x) => TAG_KEYS[x]).slice(0, 3);
   return (
     <Link to={`/app/recipes/${recipe.id}`} className="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
-      <div className="relative flex h-28 items-center justify-center bg-gradient-to-br from-brand-50 to-emerald-100 text-6xl dark:from-brand-900/40 dark:to-slate-800">
+      <div className={`relative flex h-28 items-center justify-center text-6xl ${HEAD_TILE[recipe.mealSlots[0]] ?? "tile-sprout"}`}>
         <span aria-hidden="true">{recipe.emoji}</span>
         <div className="absolute right-2 top-2">
           <FavoriteButton id={recipe.id} active={favorite ?? recipe.favorite ?? false} />

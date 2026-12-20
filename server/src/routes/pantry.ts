@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "../db.js";
 import { asyncHandler, HttpError, requireUser } from "../lib/http.js";
 import { dateString, unitSchema } from "../lib/schemas.js";
-import { defaultUnit } from "../lib/units.js";
+import { defaultUnit, fromGrams, round1 } from "../lib/units.js";
 import { requireAuth } from "../middleware/auth.js";
 import { PRESETS } from "../services/presets.js";
 
@@ -76,12 +76,13 @@ pantryRouter.post(
     const rows = preset.items.flatMap((i) => {
       const p = byName.get(i.name);
       if (!p || have.has(p.id)) return [];
+      const unit = defaultUnit(p);
       return [
         {
           userId,
           productId: p.id,
-          quantity: i.alwaysHave ? 0 : i.quantity,
-          unit: defaultUnit(p),
+          quantity: i.alwaysHave ? 0 : round1(fromGrams(i.quantity, unit, p.gramsPerPiece)),
+          unit,
           alwaysHave: Boolean(i.alwaysHave),
           expiresAt: i.expiresInDays ? new Date(Date.now() + i.expiresInDays * 86400000) : null,
         },

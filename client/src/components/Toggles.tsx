@@ -27,7 +27,7 @@ export const LangToggle = () => {
           type="button"
           onClick={() => switchTo(l)}
           aria-pressed={lang === l}
-          className={`rounded-lg px-2.5 py-1.5 uppercase transition ${lang === l ? "bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-white" : "text-slate-500"}`}
+          className={`rounded-lg px-2.5 py-1.5 transition ${lang === l ? "bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-white" : "text-slate-500"}`}
         >
           {l}
         </button>

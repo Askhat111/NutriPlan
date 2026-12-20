@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Logo } from "../components/Logo";
-import { LangToggle, ThemeToggle } from "../components/Toggles";
+import { LangToggle } from "../components/Toggles";
 import { Button, Disclaimer, Field, errorText } from "../components/ui";
 import { ApiError } from "../lib/api";
 import { useAuth } from "../state/auth";
@@ -56,17 +56,18 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4">
+    <div className="dark relative flex min-h-screen flex-col overflow-hidden bg-[#06120D] text-white">
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute left-1/2 top-[-6rem] h-[28rem] w-[50rem] -translate-x-1/2 rounded-full bg-brand-500/25 blur-[110px]" />
+        <div className="absolute bottom-[-8rem] right-[-4rem] h-[22rem] w-[26rem] rounded-full bg-fat/15 blur-[110px]" />
+      </div>
+      <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5">
         <Logo />
-        <div className="flex items-center gap-2">
-          <LangToggle />
-          <ThemeToggle />
-        </div>
+        <LangToggle />
       </header>
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-16">
-        <div className="card p-6 sm:p-8">
-          <h1 className="text-2xl font-bold">{isRegister ? t("auth.registerTitle") : t("auth.loginTitle")}</h1>
+      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-16">
+        <div className="card !bg-[#0B1C15]/80 p-6 backdrop-blur-xl sm:p-8">
+          <h1 className="text-3xl font-bold tracking-tight">{isRegister ? t("auth.registerTitle") : t("auth.loginTitle")}</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{isRegister ? t("auth.registerSub") : t("auth.loginSub")}</p>
           <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
             <Field label={t("auth.email")} htmlFor="email" error={errors.email?.message}>
@@ -92,7 +93,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
           <div className="mt-5 space-y-3 text-center text-sm">
             <p className="text-slate-500">
               {isRegister ? t("auth.haveAccount") : t("auth.noAccount")}{" "}
-              <Link to={isRegister ? "/login" : "/register"} className="font-semibold text-brand-600 hover:underline">
+              <Link to={isRegister ? "/login" : "/register"} className="font-semibold text-[#F6C45B] hover:underline">
                 {isRegister ? t("auth.login") : t("auth.register")}
               </Link>
             </p>

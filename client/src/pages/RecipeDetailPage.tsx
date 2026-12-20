@@ -32,7 +32,7 @@ const CookingMode = ({ steps, title, onClose, onFinish }: { steps: string[]; tit
         <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
       </div>
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center text-center">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-wide text-brand-600">
+        <p className="mb-4 text-sm font-semibold text-brand-600">
           {t("recipe.step")} {i + 1} / {steps.length}
         </p>
         <p className="text-2xl font-semibold leading-relaxed sm:text-3xl" aria-live="polite">
@@ -128,7 +128,7 @@ export default function RecipeDetailPage() {
               ⏱ {r.timeMinutes} {t("unit.min")}
             </p>
             <div>
-              <p className="mb-1 text-xs font-semibold uppercase text-slate-400">{t("recipe.totalFor", { n })}</p>
+              <p className="mb-1 text-xs font-semibold text-slate-400">{t("recipe.totalFor", { n })}</p>
               <MacroPills kcal={total.kcal} protein={total.protein} fat={total.fat} carbs={total.carbs} />
             </div>
             <div className="flex flex-wrap gap-2 pt-1">

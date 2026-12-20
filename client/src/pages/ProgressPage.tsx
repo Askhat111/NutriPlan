@@ -51,15 +51,15 @@ export default function ProgressPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
-          <p className="text-xs font-semibold uppercase text-slate-400">{t("progress.adherence")}</p>
+          <p className="text-xs font-semibold text-slate-400">{t("progress.adherence")}</p>
           <p className="mt-1 text-4xl font-extrabold text-brand-600">{data.adherence.overallPercent}%</p>
         </Card>
         <Card className="p-5">
-          <p className="text-xs font-semibold uppercase text-slate-400">{t("dash.streak")}</p>
+          <p className="text-xs font-semibold text-slate-400">{t("dash.streak")}</p>
           <p className="mt-1 text-4xl font-extrabold">🔥 {data.adherence.streak}</p>
         </Card>
         <Card className="p-5">
-          <p className="text-xs font-semibold uppercase text-slate-400">{t("progress.change")}</p>
+          <p className="text-xs font-semibold text-slate-400">{t("progress.change")}</p>
           <p className="mt-1 text-4xl font-extrabold">
             {delta > 0 ? "+" : ""}
             {round(delta, 1)} <span className="text-base font-medium text-slate-400">{wUnit}</span>

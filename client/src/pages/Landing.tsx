@@ -2,7 +2,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "../components/Logo";
-import { LangToggle, ThemeToggle } from "../components/Toggles";
+import { PlateRing } from "../components/PlateRing";
+import { LangToggle } from "../components/Toggles";
 import { Button, Chip, Disclaimer, ErrorState, MacroPills, MatchBadge, Skeleton } from "../components/ui";
 import { api } from "../lib/api";
 import { localName } from "../lib/format";
@@ -165,7 +166,7 @@ const Demo = ({ initialGoal }: { initialGoal: Goal }) => {
                     {m.recipe?.emoji}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t(`slot.${m.slot}` as never)}</p>
+                    <p className="text-xs font-semibold text-slate-400">{t(`slot.${m.slot}` as never)}</p>
                     <p className="truncate font-semibold">{m.recipe ? localName(m.recipe, lang) : ""}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <MacroPills kcal={m.kcal} protein={m.protein} fat={m.fat} carbs={m.carbs} compact />
@@ -189,8 +190,16 @@ const Demo = ({ initialGoal }: { initialGoal: Goal }) => {
   );
 };
 
+const SAMPLE_TARGETS = { kcal: 1910, protein: 102, fat: 64, carbs: 243 };
+const SAMPLE_TOTALS = { kcal: 1468, protein: 92, fat: 51, carbs: 172 };
+const SAMPLE_MEALS = [
+  { slot: "BREAKFAST", emoji: "🍳", en: "Shakshuka", ru: "Шакшука", kcal: 550, tile: "tile-butter" },
+  { slot: "LUNCH", emoji: "🍲", en: "Red lentil soup", ru: "Суп из красной чечевицы", kcal: 707, tile: "tile-tomato" },
+  { slot: "SNACK", emoji: "🍎", en: "Apple with peanut butter", ru: "Яблоко с арахисовой пастой", kcal: 211, tile: "tile-sprout" },
+] as const;
+
 export default function Landing() {
-  const { t } = usePrefs();
+  const { t, lang } = usePrefs();
   const { enterGuest } = useAuth();
   const nav = useNavigate();
   const [goal, setGoal] = useState<Goal>("WEIGHT_LOSS");
@@ -199,84 +208,119 @@ export default function Landing() {
     nav("/app/profile");
   };
   const steps = [
-    { n: 1, icon: "🧺", title: t("landing.step1.title"), text: t("landing.step1.text") },
-    { n: 2, icon: "🎯", title: t("landing.step2.title"), text: t("landing.step2.text") },
-    { n: 3, icon: "📅", title: t("landing.step3.title"), text: t("landing.step3.text") },
+    { n: "1", icon: "🧺", title: t("landing.step1.title"), text: t("landing.step1.text") },
+    { n: "2", icon: "🎯", title: t("landing.step2.title"), text: t("landing.step2.text") },
+    { n: "3", icon: "📅", title: t("landing.step3.title"), text: t("landing.step3.text") },
   ];
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+    <div className="dark min-h-screen overflow-x-clip bg-[#06120D] text-white">
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[52rem] overflow-hidden" aria-hidden="true">
+        <div className="absolute left-1/2 top-[8rem] h-[34rem] w-[62rem] -translate-x-1/2 rounded-full bg-brand-500/25 blur-[120px]" />
+        <div className="absolute left-[58%] top-[26rem] h-[22rem] w-[30rem] -translate-x-1/2 rounded-full bg-fat/20 blur-[110px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_60%,#06120D)]" />
+      </div>
+
+      <header className="sticky top-4 z-30 px-4">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border border-white/10 bg-[#0B1C15]/70 pl-5 pr-2 backdrop-blur-xl">
           <Logo />
-          <div className="flex items-center gap-2">
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Sections">
+            <a href="#how" className="rounded-full px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white">
+              {t("landing.how")}
+            </a>
+            <a href="#goals" className="rounded-full px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white">
+              {t("landing.goals")}
+            </a>
+            <a href="#demo" className="rounded-full px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white">
+              {t("landing.seeDemo")}
+            </a>
+          </nav>
+          <div className="flex items-center gap-1.5">
             <LangToggle />
-            <ThemeToggle />
-            <Link to="/login" className="btn-ghost hidden sm:inline-flex">
+            <Link to="/login" className="btn-ghost hidden !text-white/80 hover:!bg-white/5 sm:inline-flex">
               {t("auth.login")}
             </Link>
-            <Link to="/register" className="btn-primary">
+            <Link to="/register" className="btn-primary !rounded-full">
               {t("landing.cta")}
             </Link>
           </div>
         </div>
       </header>
 
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_70%_-10%,rgba(34,160,107,0.18),transparent)]" aria-hidden="true" />
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-24">
-          <div>
-            <span className="badge bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">🌿 {t("landing.badge")}</span>
-            <h1 className="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 dark:text-white md:text-6xl">
-              {t("landing.title1")} <span className="text-brand-500">{t("landing.title2")}</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-600 dark:text-slate-300">{t("landing.subtitle")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/register" className="btn-primary px-6 py-3 text-base">
-                {t("landing.cta")}
-              </Link>
-              <button type="button" onClick={startGuest} className="btn-secondary px-6 py-3 text-base">
-                {t("auth.tryGuest")}
-              </button>
-              <a href="#demo" className="btn-ghost px-4 py-3 text-base">
-                {t("landing.seeDemo")} ↓
-              </a>
+      <section className="relative z-10 mx-auto max-w-5xl px-4 pb-10 pt-16 text-center md:pt-24">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm text-white/80">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand-400" aria-hidden="true" />
+          {t("landing.badge")}
+        </span>
+        <h1 className="mt-7 text-balance text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
+          {t("landing.title1")}
+          <br />
+          <span className="font-serif font-medium italic text-[#F6C45B]">{t("landing.title2")}</span>
+        </h1>
+        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/70 md:text-lg">{t("landing.subtitle")}</p>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <Link to="/register" className="btn !min-h-[3.25rem] !rounded-xl bg-[#F6C45B] px-7 text-base text-[#2a1d00] hover:bg-[#ffd36f]">
+            {t("landing.cta")}
+          </Link>
+          <button type="button" onClick={startGuest} className="btn !min-h-[3.25rem] rounded-xl px-7 text-base text-white ring-1 ring-white/20 hover:bg-white/10">
+            {t("auth.tryGuest")}
+          </button>
+        </div>
+
+        <div className="mx-auto mt-16 max-w-4xl rounded-[1.75rem] border border-white/10 bg-white/[0.05] p-3 text-left shadow-[0_40px_120px_-30px_rgba(31,160,106,0.55)] backdrop-blur sm:p-5">
+          <div className="grid items-center gap-6 rounded-2xl bg-[#0B1C15] p-5 sm:grid-cols-[auto_1fr] sm:p-7">
+            <div className="mx-auto">
+              <PlateRing totals={SAMPLE_TOTALS} targets={SAMPLE_TARGETS} size={208} sub={`/ ${SAMPLE_TARGETS.kcal} ${t("unit.kcal")}`} label={t("dash.today")} />
             </div>
-          </div>
-          <div className="relative mx-auto grid w-full max-w-md grid-cols-3 gap-3" aria-hidden="true">
-            {["🥗", "🍳", "🍝", "🥑", "🍲", "🐟", "🥞", "🍅", "🥕"].map((e, i) => (
-              <div key={i} className={`card flex aspect-square items-center justify-center text-5xl transition hover:scale-105 ${i % 2 ? "translate-y-4" : ""}`}>
-                {e}
-              </div>
-            ))}
+            <div>
+              <p className="mb-3 text-sm font-semibold text-white/60">{t("dash.today")}</p>
+              <ul className="space-y-2.5">
+                {SAMPLE_MEALS.map((m) => (
+                  <li key={m.en} className="flex items-center gap-3 rounded-xl bg-white/[0.05] p-2.5 pr-4">
+                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${m.tile}`} aria-hidden="true">
+                      {m.emoji}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs text-white/50">{t(`slot.${m.slot}` as never)}</span>
+                      <span className="block truncate font-semibold">{lang === "ru" ? m.ru : m.en}</span>
+                    </span>
+                    <span className="text-sm font-semibold tabular-nums text-white/80">
+                      {m.kcal} {t("unit.kcal")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14" aria-labelledby="how">
-        <h2 id="how" className="text-center text-3xl font-bold">
+      <section id="how" className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-4 py-20" aria-labelledby="how-title">
+        <h2 id="how-title" className="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">
           {t("landing.how")}
         </h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-3">
           {steps.map((s) => (
-            <div key={s.n} className="card relative p-6">
-              <span className="absolute -top-3 left-6 flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-white">{s.n}</span>
-              <div className="text-4xl" aria-hidden="true">
-                {s.icon}
+            <div key={s.n} className="bg-[#08170F] p-7">
+              <div className="flex items-center justify-between">
+                <span className="font-serif text-5xl italic text-[#F6C45B]">{s.n}</span>
+                <span className="text-3xl" aria-hidden="true">
+                  {s.icon}
+                </span>
               </div>
-              <h3 className="mt-3 text-lg font-bold">{s.title}</h3>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{s.text}</p>
+              <h3 className="mt-6 text-lg font-bold">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/65">{s.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10" aria-labelledby="goals">
-        <h2 id="goals" className="text-center text-3xl font-bold">
+      <section id="goals" className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-4 py-12" aria-labelledby="goals-title">
+        <h2 id="goals-title" className="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">
           {t("landing.goals")}
         </h2>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-slate-500">{t("landing.goalsSub")}</p>
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <p className="mt-3 max-w-xl text-white/65">{t("landing.goalsSub")}</p>
+        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
           {GOALS.map((g) => (
             <button
               key={g}
@@ -285,30 +329,30 @@ export default function Landing() {
                 setGoal(g);
                 document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="card p-5 text-left transition hover:-translate-y-0.5 hover:shadow-lift"
+              className="group flex flex-col items-start justify-start rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left transition hover:border-brand-400/60 hover:bg-white/[0.07]"
             >
-              <div className="text-3xl" aria-hidden="true">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-2xl transition group-hover:scale-110" aria-hidden="true">
                 {GOAL_EMOJI[g]}
-              </div>
-              <h3 className="mt-2 font-bold">{t(`goal.${g}` as never)}</h3>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t(`goal.${g}.desc` as never)}</p>
+              </span>
+              <h3 className="mt-4 font-bold">{t(`goal.${g}` as never)}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-white/55">{t(`goal.${g}.desc` as never)}</p>
             </button>
           ))}
         </div>
       </section>
 
-      <section id="demo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14" aria-labelledby="demo-title">
-        <h2 id="demo-title" className="text-center text-3xl font-bold">
+      <section id="demo" className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-4 py-20" aria-labelledby="demo-title">
+        <h2 id="demo-title" className="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">
           {t("landing.demo")}
         </h2>
-        <p className="mx-auto mb-8 mt-2 max-w-2xl text-center text-slate-500">{t("landing.demoSub")}</p>
+        <p className="mb-8 mt-3 max-w-xl text-white/65">{t("landing.demoSub")}</p>
         <Demo key={goal} initialGoal={goal} />
       </section>
 
-      <footer className="border-t border-slate-100 py-8 dark:border-slate-800">
-        <div className="mx-auto max-w-6xl space-y-3 px-4 text-center">
+      <footer className="relative z-10 border-t border-white/10 py-10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 md:flex-row md:items-center md:justify-between">
           <Logo />
-          <Disclaimer className="mx-auto max-w-2xl" />
+          <Disclaimer className="max-w-xl !text-white/50" />
         </div>
       </footer>
     </div>

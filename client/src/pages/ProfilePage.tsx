@@ -281,7 +281,7 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div className="rounded-xl bg-brand-500 p-4 text-center text-white">
-                <div className="text-xs font-semibold uppercase tracking-wide opacity-90">{t("profile.dailyTarget")}</div>
+                <div className="text-xs font-semibold opacity-90">{t("profile.dailyTarget")}</div>
                 <div className="text-4xl font-extrabold">{targets.data.targets.kcal}</div>
                 <div className="text-sm opacity-90">{t("unit.kcal")}</div>
               </div>

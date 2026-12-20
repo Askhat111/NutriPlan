@@ -92,11 +92,11 @@ export default function Dashboard() {
             <ul className="space-y-3">
               {today.meals.map((m) => (
                 <li key={m.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
-                  <span className="text-3xl" aria-hidden="true">
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${{ BREAKFAST: "tile-butter", LUNCH: "tile-sprout", DINNER: "tile-berry", SNACK: "tile-tomato" }[m.slot]}`} aria-hidden="true">
                     {m.recipe?.emoji}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t(`slot.${m.slot}` as never)}</p>
+                    <p className="text-xs font-semibold text-slate-400">{t(`slot.${m.slot}` as never)}</p>
                     <Link to={`/app/recipes/${m.recipeId}`} className={`block truncate font-semibold hover:text-brand-600 ${m.eaten ? "line-through opacity-60" : ""}`}>
                       {m.recipe ? localName(m.recipe, lang) : ""}
                     </Link>

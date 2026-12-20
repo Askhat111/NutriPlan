@@ -11,6 +11,7 @@ import { GOALS, GOAL_EMOJI, type Goal, type PlanView, type ViewMeal } from "../l
 import { usePrefs } from "../state/prefs";
 import { useToast } from "../state/toast";
 
+const SLOT_TILE: Record<string, string> = { BREAKFAST: "tile-butter", LUNCH: "tile-sprout", DINNER: "tile-berry", SNACK: "tile-tomato" };
 const COLORS = { kcal: "#22A06B", protein: "#38BDF8", fat: "#FBBF24", carbs: "#FB7185" };
 
 const SwapDialog = ({ meal, onClose }: { meal: ViewMeal | null; onClose: () => void }) => {
@@ -92,12 +93,12 @@ const MealCard = ({ meal, onSwap }: { meal: ViewMeal; onSwap: () => void }) => {
   return (
     <Card className={clsx("p-4 transition", meal.eaten && "opacity-70")}>
       <div className="flex items-start gap-4">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-50 to-emerald-100 text-4xl dark:from-brand-900/40 dark:to-slate-800" aria-hidden="true">
+        <div className={clsx("flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-4xl", SLOT_TILE[meal.slot])} aria-hidden="true">
           {r?.emoji}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wide text-slate-400">{t(`slot.${meal.slot}` as never)}</span>
+            <span className="text-xs font-bold text-slate-400">{t(`slot.${meal.slot}` as never)}</span>
             {meal.locked && <Badge tone="amber">🔒 {t("plan.locked")}</Badge>}
             {r?.source === "AI" && <AiBadge />}
           </div>
@@ -350,17 +351,17 @@ export default function PlanPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-3">
             <Card className="p-4">
-              <p className="text-xs font-semibold uppercase text-slate-400">{t("plan.pantryUsage")}</p>
+              <p className="text-xs font-semibold text-slate-400">{t("plan.pantryUsage")}</p>
               <p className="mt-1 text-3xl font-extrabold text-brand-600">{view.pantryUsagePercent}%</p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs font-semibold uppercase text-slate-400">{t("plan.avgKcal")}</p>
+              <p className="text-xs font-semibold text-slate-400">{t("plan.avgKcal")}</p>
               <p className="mt-1 text-3xl font-extrabold">
                 {Math.round(view.weeklyTotals.kcal / view.days.length)} <span className="text-sm font-medium text-slate-400">/ {Math.round(view.targets.kcal)}</span>
               </p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs font-semibold uppercase text-slate-400">{t("plan.toBuy")}</p>
+              <p className="text-xs font-semibold text-slate-400">{t("plan.toBuy")}</p>
               <p className="mt-1 text-3xl font-extrabold">{view.shopping.length}</p>
             </Card>
           </div>
@@ -382,7 +383,7 @@ export default function PlanPage() {
                       d.dayIndex === dayIndex ? "border-brand-500 bg-brand-500 text-white shadow-soft" : "border-slate-200 bg-white hover:border-brand-300 dark:border-slate-700 dark:bg-slate-900",
                     )}
                   >
-                    <span className="text-xs font-semibold uppercase opacity-80">{fmtDate(d.date, lang, { weekday: "short" })}</span>
+                    <span className="text-xs font-semibold opacity-80">{fmtDate(d.date, lang, { weekday: "short" })}</span>
                     <span className="text-lg font-bold">{fmtDate(d.date, lang, { day: "numeric" })}</span>
                     <span className={clsx("mt-1 h-1.5 w-1.5 rounded-full", diff <= 0.05 ? "bg-emerald-300" : "bg-amber-300")} aria-hidden="true" />
                     <span className="text-[10px] opacity-80">{eaten}/{d.meals.length}</span>

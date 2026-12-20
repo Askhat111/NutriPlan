@@ -37,13 +37,13 @@ const UserMenu = () => {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-10 items-center gap-2 rounded-xl bg-brand-50 px-3 text-sm font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200"
+        className="flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-ink ring-1 ring-ink/10 hover:bg-ink/5 dark:text-white dark:ring-white/10 dark:hover:bg-white/5"
       >
-        <span aria-hidden="true">👤</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-700 text-xs font-bold text-white" aria-hidden="true">{(status === "guest" ? "G" : user?.email?.[0] ?? "U").toUpperCase()}</span>
         <span className="hidden max-w-[8rem] truncate sm:inline">{status === "guest" ? t("auth.guest") : user?.email}</span>
       </button>
       {open && (
-        <div role="menu" className="card absolute right-0 z-40 mt-2 w-56 p-1.5 shadow-lift">
+        <div role="menu" className="card absolute right-0 z-40 mt-2 w-56 p-1.5 shadow-lift dark:bg-[#0E1F17]">
           <Link role="menuitem" to="/app/profile" className={item} onClick={() => setOpen(false)}>
             👤 {t("nav.profile")}
           </Link>
@@ -56,7 +56,7 @@ const UserMenu = () => {
           <Link role="menuitem" to="/app/settings" className={item} onClick={() => setOpen(false)}>
             ⚙️ {t("nav.settings")}
           </Link>
-          <hr className="my-1 border-slate-100 dark:border-slate-800" />
+          <hr className="my-1 border-ink/10 dark:border-white/10" />
           {status === "guest" ? (
             <>
               <Link role="menuitem" to="/register" className={item} onClick={() => setOpen(false)}>
@@ -101,10 +101,9 @@ export default function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">
         {t("common.skip")}
       </a>
-      <header className="no-print sticky top-0 z-30 border-b border-slate-100 bg-white/85 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-          <Logo to="/app" />
-          <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label="Main">
+      <header className="no-print sticky top-0 z-30 border-b border-ink/10 bg-white/90 backdrop-blur dark:border-white/10 dark:bg-[#07130E]/90">
+        <div className="mx-auto flex h-16 max-w-6xl items-stretch gap-4 px-4"><div className="flex items-center"><Logo to="/app" /></div>
+          <nav className="ml-4 hidden items-stretch gap-1 md:flex" aria-label="Main">
             {MAIN.map((n) => (
               <NavLink
                 key={n.to}
@@ -112,8 +111,8 @@ export default function Layout() {
                 end={n.end}
                 className={({ isActive }) =>
                   clsx(
-                    "rounded-xl px-3 py-2 text-sm font-semibold transition",
-                    isActive ? "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+                    "flex items-center border-b-2 px-3.5 text-sm font-semibold transition",
+                    isActive ? "border-brand-600 text-brand-700 dark:border-brand-400 dark:text-brand-300" : "border-transparent text-ink/60 hover:text-ink dark:text-slate-400 dark:hover:text-white",
                   )
                 }
               >
@@ -121,14 +120,14 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 self-center">
             <LangToggle />
             <ThemeToggle />
             <UserMenu />
           </div>
         </div>
         {status === "guest" && (
-          <div className="border-t border-amber-100 bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-800 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-200">
+          <div className="border-t border-ink/5 bg-brand-50 px-4 py-1.5 text-center text-xs text-brand-800 dark:border-white/5 dark:bg-brand-900/40 dark:text-brand-100">
             {t("auth.guestBanner")}{" "}
             <Link to="/register" className="font-bold underline">
               {t("auth.createAccount")}
@@ -138,17 +137,17 @@ export default function Layout() {
       </header>
       <main id="main" className="mx-auto max-w-6xl px-4 py-6 md:py-8">
         <Outlet />
-        <div className="mt-10 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div className="mt-12 border-t border-ink/10 pt-4 dark:border-white/10">
           <Disclaimer />
         </div>
       </main>
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-slate-800 dark:bg-slate-900/95" aria-label="Mobile">
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-ink/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-white/10 dark:bg-[#07130E]/95" aria-label="Mobile">
         {MAIN.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             end={n.end}
-            className={({ isActive }) => clsx("flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold", isActive ? "text-brand-600" : "text-slate-500 dark:text-slate-400")}
+            className={({ isActive }) => clsx("flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold", isActive ? "text-brand-700 dark:text-brand-300" : "text-ink/50 dark:text-slate-400")}
           >
             <span className="text-xl" aria-hidden="true">
               {n.icon}

@@ -7,57 +7,63 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-canvas text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100;
-    font-feature-settings: "cv11", "ss01";
+    @apply bg-oat font-sans text-ink antialiased dark:bg-[#07130E] dark:text-slate-100;
   }
-  h1, h2, h3 {
+  h1, h2 {
+    @apply font-display tracking-tight;
+  }
+  h3 {
     @apply tracking-tight;
   }
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-canvas dark:ring-offset-slate-950;
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-oat dark:ring-offset-[#07130E];
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-xl2 border border-slate-100 bg-white shadow-soft dark:border-slate-800 dark:bg-slate-900;
+    @apply rounded-xl2 border border-ink/10 bg-white shadow-soft dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none;
   }
   .btn {
-    @apply inline-flex min-h-[2.5rem] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-brand-500 text-white shadow-sm hover:bg-brand-600 active:bg-brand-700;
+    @apply btn bg-brand-700 text-white hover:bg-brand-800 dark:bg-brand-500 dark:hover:bg-brand-400;
   }
   .btn-secondary {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700;
+    @apply btn bg-white text-ink ring-1 ring-ink/10 hover:bg-brand-50 dark:bg-white/5 dark:text-slate-100 dark:ring-white/10 dark:hover:bg-white/10;
   }
   .btn-ghost {
-    @apply btn text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
+    @apply btn text-ink/70 hover:bg-ink/5 dark:text-slate-300 dark:hover:bg-white/5;
   }
   .btn-danger {
     @apply btn bg-red-600 text-white hover:bg-red-700;
   }
   .btn-sm {
-    @apply min-h-[2rem] px-3 py-1 text-xs;
+    @apply min-h-[2.25rem] rounded-xl px-3.5 py-1 text-xs;
   }
   .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-brand-800;
+    @apply w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-ink ring-1 ring-ink/10 transition placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:bg-white/5 dark:text-slate-100 dark:ring-white/10 dark:placeholder:text-slate-500;
   }
   .label {
-    @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
+    @apply mb-1.5 block text-sm font-semibold text-ink/80 dark:text-slate-300;
   }
   .badge {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:border-brand-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300;
+    @apply inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-ink/75 ring-1 ring-ink/10 transition hover:ring-brand-400 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10;
   }
   .chip-on {
-    @apply border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200;
+    @apply bg-ink text-white ring-ink hover:ring-ink dark:bg-brand-500 dark:text-white dark:ring-brand-500;
   }
   .page-title {
-    @apply text-2xl font-bold text-slate-900 dark:text-white md:text-3xl;
+    @apply font-display text-2xl font-bold text-ink dark:text-white md:text-[1.75rem];
   }
+  .tile-sprout { @apply bg-[#DDF1E3] dark:bg-brand-900/60; }
+  .tile-butter { @apply bg-[#FDEFC9] dark:bg-[#3a2f12]; }
+  .tile-berry { @apply bg-[#DEE4FF] dark:bg-[#1c2347]; }
+  .tile-tomato { @apply bg-[#FCDDD5] dark:bg-[#43211b]; }
 }
 
 @keyframes shimmer {
@@ -65,9 +71,30 @@
   100% { background-position: 400px 0; }
 }
 
+@keyframes ring-in {
+  from { stroke-dashoffset: var(--ring-len); }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+}
+
+.ring-arc {
+  animation: ring-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pop-in {
+  animation: pop-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-arc, .pop-in { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
 .skeleton {
-  @apply rounded-xl bg-slate-200/70 dark:bg-slate-800;
-  background-image: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  @apply rounded-2xl bg-ink/5 dark:bg-white/5;
+  background-image: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
   background-size: 400px 100%;
   background-repeat: no-repeat;
   animation: shimmer 1.3s infinite linear;
