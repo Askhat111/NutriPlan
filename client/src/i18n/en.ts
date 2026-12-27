@@ -275,6 +275,8 @@ export const en = {
   "timer.done": "Timer for step {n} is done",
   "plan.ics": "Add to calendar",
   "plan.pdf": "Print / PDF",
+  "nutrients.line": "Fiber {fiber} g · Sugar {sugar} g · Salt {salt} g (approximate)",
+  "nutrients.note": "Estimated from typical values per ingredient",
   "plan.mealsOne": "meal/day",
   "plan.mealsFew": "meals/day",
   "plan.startDate": "Start date",

@@ -150,6 +150,9 @@ export interface RecipeIngredient {
 export interface RecipeDetail extends RecipeSummary {
   description: string | null;
   steps: string[];
+  stepsRu?: string[] | null;
+  stepsKk?: string[] | null;
+  nutrients?: { fiber: number; sugar: number; salt: number };
   ingredients: RecipeIngredient[];
 }
 

@@ -1,4 +1,6 @@
 import { Prisma } from "@prisma/client";
+import { sumNutrients } from "../../prisma/data/nutrients.js";
+import { stepRows } from "../../prisma/data/steps.js";
 import { prisma } from "../db.js";
 import type { PlannerRecipe, Slot } from "./planner/types.js";
 
@@ -42,10 +44,18 @@ export const toSummary = (r: DbRecipe): RecipeSummary => ({
   ownerId: r.ownerId,
 });
 
+const translatedSteps = new Map(stepRows.map(([title, ru, kk]) => [title, { ru: ru.split("|"), kk: kk.split("|") }]));
+
 export const toDetail = (r: DbRecipe) => ({
   ...toSummary(r),
   description: r.description,
   steps: r.steps,
+  stepsRu: (r.source === "SEED" && translatedSteps.get(r.title)?.ru) || null,
+  stepsKk: (r.source === "SEED" && translatedSteps.get(r.title)?.kk) || null,
+  nutrients: sumNutrients(
+    r.ingredients.map((i) => ({ name: i.product.name, category: i.product.category, grams: i.grams })),
+    r.servings,
+  ),
   ingredients: r.ingredients.map((i) => ({
     id: i.id,
     productId: i.productId,

@@ -90,7 +90,8 @@ See [docs/architecture.md](docs/architecture.md). Key points:
 
 ## Known limitations
 
-- Recipe steps are English only. Product names and recipe titles are translated (RU/EN).
+- Seeded recipe steps are translated into Russian and Kazakh; AI and user recipes keep the language they were written in. Product names and recipe titles are Russian or English.
+- Fiber, sugar and salt are estimates from typical values per product.
 - The catalogue holds ~370 products (slightly more than the ~300 requested).
 - Without `ANTHROPIC_API_KEY` the "AI" buttons return the closest seeded recipe and say so.
 

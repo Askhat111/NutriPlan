@@ -277,6 +277,8 @@ export const ru: Record<Keys, string> = {
   "timer.done": "Таймер шага {n} закончился",
   "plan.ics": "В календарь",
   "plan.pdf": "Печать / PDF",
+  "nutrients.line": "Клетчатка {fiber} г · Сахар {sugar} г · Соль {salt} г (примерно)",
+  "nutrients.note": "Оценка по средним значениям продуктов",
   "plan.mealsOne": "приём/день",
   "plan.mealsFew": "приёма/день",
   "plan.startDate": "Дата начала",

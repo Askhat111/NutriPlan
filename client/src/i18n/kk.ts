@@ -277,6 +277,8 @@ export const kk: Record<Keys, string> = {
   "timer.done": "{n}-қадам таймері аяқталды",
   "plan.ics": "Күнтізбеге",
   "plan.pdf": "Басып шығару / PDF",
+  "nutrients.line": "Жасұнық {fiber} г · Қант {sugar} г · Тұз {salt} г (шамамен)",
+  "nutrients.note": "Өнімдердің орташа мәндері бойынша есептелген",
   "plan.mealsOne": "тамақ/күн",
   "plan.mealsFew": "тамақ/күн",
   "plan.startDate": "Басталу күні",

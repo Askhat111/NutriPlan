@@ -87,6 +87,7 @@ export default function RecipeDetailPage() {
   const n = servings ?? r?.servings ?? 1;
   const match = useRecipeMatch(id, n);
   const factor = r ? n / r.servings : 1;
+  const steps = (lang === "ru" ? r?.stepsRu : lang === "kk" ? r?.stepsKk : null) ?? r?.steps ?? [];
   const editable = r && r.source !== "SEED" && r.ownerId !== null;
 
   const total = useMemo(() => (r ? { kcal: r.kcal * n, protein: r.protein * n, fat: r.fat * n, carbs: r.carbs * n } : null), [r, n]);
@@ -140,6 +141,11 @@ export default function RecipeDetailPage() {
             <div>
               <p className="mb-1 text-xs font-semibold text-slate-400">{t("recipe.totalFor", { n })}</p>
               <MacroPills kcal={total.kcal} protein={total.protein} fat={total.fat} carbs={total.carbs} />
+              {r.nutrients && (
+                <p className="mt-2 text-xs text-slate-500" title={t("nutrients.note")}>
+                  {t("nutrients.line", { fiber: round(r.nutrients.fiber * n, 1), sugar: round(r.nutrients.sugar * n, 1), salt: round(r.nutrients.salt * n, 1) })}
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap gap-2 pt-1">
               <Button onClick={() => setCooking(true)} disabled={r.steps.length === 0}>
@@ -223,7 +229,7 @@ export default function RecipeDetailPage() {
         <Card className="p-5 lg:col-span-3">
           <h2 className="mb-3 font-bold">{t("recipe.steps")}</h2>
           <ol className="space-y-4">
-            {r.steps.map((s, i) => (
+            {steps.map((s, i) => (
               <li key={i} className="flex gap-3">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">{i + 1}</span>
                 <p className="pt-0.5">{s}</p>
@@ -235,7 +241,7 @@ export default function RecipeDetailPage() {
 
       <Disclaimer />
 
-      {cooking && <CookingMode steps={r.steps} title={localName(r, lang)} onClose={() => setCooking(false)} onFinish={() => { setCooking(false); setConfirmCook(true); }} />}
+      {cooking && <CookingMode steps={steps} title={localName(r, lang)} onClose={() => setCooking(false)} onFinish={() => { setCooking(false); setConfirmCook(true); }} />}
 
       <Modal open={confirmCook} onClose={() => setConfirmCook(false)} title={t("recipe.cookDeduct")}>
         <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">{t("recipe.cookConfirm", { n })}</p>
