@@ -16,12 +16,16 @@ const schema = z.object({
   AI_DAILY_LIMIT: z.coerce.number().default(20),
 });
 
-const parsed = schema.safeParse({
-  JWT_ACCESS_SECRET: "test-access-secret-0123456789",
-  JWT_REFRESH_SECRET: "test-refresh-secret-0123456789",
-  DATABASE_URL: "postgresql://localhost/test",
-  ...process.env,
-});
+const testDefaults =
+  process.env.NODE_ENV === "test"
+    ? {
+        JWT_ACCESS_SECRET: "test-access-secret-0123456789",
+        JWT_REFRESH_SECRET: "test-refresh-secret-0123456789",
+        DATABASE_URL: "postgresql://localhost/test",
+      }
+    : {};
+
+const parsed = schema.safeParse({ ...testDefaults, ...process.env });
 
 if (!parsed.success) {
   console.error("Invalid environment", parsed.error.flatten().fieldErrors);
