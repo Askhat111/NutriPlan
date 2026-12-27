@@ -76,7 +76,14 @@ The API key is only ever read on the server.
 ```bash
 cd server && npm test && npm run typecheck
 cd client && npm test && npm run build
+cd e2e && npm install && npm test
 ```
+
+The end-to-end tests need the database running and seeded, and a built client. To use an installed Edge instead of downloading Chromium, set `PW_CHANNEL=msedge`. GitHub Actions runs all checks and builds the Docker image on every push to `main`.
+
+## Deployment
+
+See [docs/deploy.md](docs/deploy.md).
 
 Server tests cover nutrition maths, the planner (scoring, expiring-first, kcal fit, repeats, locks), the AI pipeline with a mocked client, adherence, seed data integrity and the HTTP API.
 
