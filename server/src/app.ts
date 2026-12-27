@@ -1,5 +1,6 @@
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import { join } from "node:path";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import { config } from "./config.js";
@@ -19,7 +20,7 @@ import { settingsRouter } from "./routes/settings.js";
 import { shoppingRouter } from "./routes/shopping.js";
 import { withClientDate } from "./services/context.js";
 
-export const createApp = (): Express => {
+export const createApp = (clientDist = process.env.CLIENT_DIST): Express => {
   const app = express();
   app.set("trust proxy", 1);
   app.use(helmet());
@@ -45,6 +46,13 @@ export const createApp = (): Express => {
   app.use("/api/water", waterRouter);
   app.use("/api/settings", settingsRouter);
   app.use("/api/engine", engineRouter);
+
+  if (clientDist) {
+    app.use(express.static(clientDist));
+    app.get(/^\/(?!api(\/|$)).*/, (_req, res) => {
+      res.sendFile(join(clientDist, "index.html"));
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);
