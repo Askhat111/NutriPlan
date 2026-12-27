@@ -4,6 +4,16 @@ Meal plans for different goals, built from the products you already have at home
 
 > **Not medical advice.** NutriPlan gives general nutrition information. Consult a doctor or registered dietitian before changing your diet.
 
+## Screenshots
+
+| Landing | Dashboard |
+| --- | --- |
+| ![Landing](docs/screenshots/landing.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| **Meal plan** | **Recipe** |
+| ![Meal plan](docs/screenshots/plan.png) | ![Recipe](docs/screenshots/recipe.png) |
+
+<img src="docs/screenshots/mobile.png" alt="Mobile layout" width="260">
+
 ## Features
 
 - Auth (JWT access token + httpOnly refresh cookie), protected routes, **guest mode** (data in localStorage, migrated to the account on sign-up)
@@ -19,6 +29,9 @@ Meal plans for different goals, built from the products you already have at home
 - Rough cost estimates (tenge) for the plan, the shopping list and each recipe
 - Settings: metric/imperial, EN/RU/KK, light/dark/system theme, JSON export/import, delete account
 - Landing page with an interactive demo (no login)
+- Cooking-mode timers read from the recipe steps
+- Meal plan export to a calendar file (.ics) and print / PDF
+- Installable as an app (web manifest and service worker)
 
 ## Stack
 
