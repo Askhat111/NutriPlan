@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { BarcodeScanner } from "../components/BarcodeScanner";
 import { ProductPicker } from "../components/ProductPicker";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, PageHeader, SkeletonList } from "../components/ui";
 import { useAddPantry, useAddPreset, usePantry, usePresets, useRemovePantry, useUpdatePantry } from "../hooks/queries";
 import { ApiError, api } from "../lib/api";
-import { daysUntil, fmtAmount, localName } from "../lib/format";
+import { daysUntil, fmtAmount, isRuLike, localName } from "../lib/format";
 import type { PantryItem, Product, Unit } from "../lib/types";
 import { CATEGORY_EMOJI } from "../lib/types";
 import { useAuth } from "../state/auth";
@@ -50,7 +51,7 @@ const Row = ({ item }: { item: PantryItem }) => {
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{name}</p>
         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          {item.alwaysHave ? <Badge tone="green">∞ {t("pantry.alwaysHave")}</Badge> : <span>{fmtAmount(item.quantity, item.unit, units)}</span>}
+          {item.alwaysHave ? <Badge tone="green">∞ {t("pantry.alwaysHave")}</Badge> : <span>{fmtAmount(item.quantity, item.unit, units, lang)}</span>}
           <ExpiryBadge date={item.expiresAt} />
         </div>
       </div>
@@ -95,6 +96,12 @@ export default function PantryPage() {
   const [barcode, setBarcode] = useState("");
   const [candidate, setCandidate] = useState<OffCandidate | null>(null);
   const [looking, setLooking] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const onScanned = (code: string) => {
+    setScanning(false);
+    setBarcode(code);
+    void lookup(code);
+  };
 
   const select = (p: Product) => {
     const u = defaultUnitFor(p);
@@ -123,14 +130,14 @@ export default function PantryPage() {
     }
   };
 
-  const lookup = async () => {
-    if (!/^\d{6,14}$/.test(barcode.trim())) {
+  const lookup = async (code: string = barcode) => {
+    if (!/^\d{6,14}$/.test(code.trim())) {
       toast.push(t("pantry.barcodeInvalid"), "error");
       return;
     }
     setLooking(true);
     try {
-      const r = await api<{ product?: Product; candidate?: OffCandidate }>(`/products/barcode/${barcode.trim()}`);
+      const r = await api<{ product?: Product; candidate?: OffCandidate }>(`/products/barcode/${code.trim()}`);
       if (r.product) select(r.product);
       else if (r.candidate) setCandidate(r.candidate);
     } catch (err) {
@@ -159,6 +166,7 @@ export default function PantryPage() {
 
   return (
     <div className="space-y-6">
+      <BarcodeScanner open={scanning} onClose={() => setScanning(false)} onDetect={onScanned} />
       <PageHeader
         title={t("pantry.title")}
         subtitle={t("pantry.subtitle")}
@@ -227,7 +235,7 @@ export default function PantryPage() {
                     toast.push(t("pantry.presetAdded", { n }));
                   }}
                 >
-                  <span aria-hidden="true">{p.emoji}</span> {lang === "ru" ? p.titleRu : p.title}
+                  <span aria-hidden="true">{p.emoji}</span> {isRuLike(lang) ? p.titleRu : p.title}
                 </button>
               ))}
               {presets.isLoading && <span className="text-sm text-slate-400">{t("common.loading")}</span>}
@@ -239,8 +247,11 @@ export default function PantryPage() {
             </label>
             <div className="flex gap-2">
               <input id="barcode" inputMode="numeric" className="input" placeholder="4600000000000" value={barcode} onChange={(e) => setBarcode(e.target.value)} />
-              <Button variant="secondary" loading={looking} onClick={lookup}>
+              <Button variant="secondary" className="shrink-0 whitespace-nowrap" loading={looking} onClick={() => lookup()}>
                 {t("pantry.lookup")}
+              </Button>
+              <Button variant="secondary" className="shrink-0 whitespace-nowrap" onClick={() => setScanning(true)}>
+                📷 {t("pantry.scan")}
               </Button>
             </div>
             {candidate && (

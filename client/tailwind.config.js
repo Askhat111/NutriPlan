@@ -32,9 +32,11 @@ export default {
       },
       boxShadow: {
         soft: "none",
+        card: "0 1px 2px rgba(16,35,28,0.04), 0 8px 24px -12px rgba(16,35,28,0.12)",
+        cardHover: "0 2px 4px rgba(16,35,28,0.05), 0 16px 32px -14px rgba(16,35,28,0.2)",
         lift: "0 12px 36px rgba(0,0,0,0.2)",
       },
-      borderRadius: { xl2: "0.5rem", xl3: "0.75rem" },
+      borderRadius: { xl2: "0.75rem", xl3: "1rem" },
       fontFamily: {
         sans: ['"Inter Variable"', "Inter", "ui-sans-serif", "system-ui", "Segoe UI", "sans-serif"],
         display: ['"Inter Variable"', "Inter", "ui-sans-serif", "system-ui", "sans-serif"],

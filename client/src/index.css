@@ -6,8 +6,29 @@
   html {
     -webkit-tap-highlight-color: transparent;
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
-    @apply bg-oat font-sans text-[14px] text-ink antialiased dark:bg-[#0C1310] dark:text-[#E6EDE9];
+    @apply bg-oat font-sans text-[14.5px] leading-relaxed text-ink antialiased dark:bg-[#0C1310] dark:text-[#E6EDE9];
+    font-feature-settings: "cv11", "ss01", "tnum" 0;
+    text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(52rem 28rem at 92% -8%, rgba(26, 154, 135, 0.09), transparent 70%),
+      radial-gradient(44rem 26rem at -6% 108%, rgba(252, 115, 77, 0.06), transparent 70%);
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(52rem 28rem at 92% -8%, rgba(26, 154, 135, 0.16), transparent 70%),
+      radial-gradient(44rem 26rem at -6% 108%, rgba(252, 115, 77, 0.07), transparent 70%);
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-900 dark:bg-[#1A9A87]/40 dark:text-white;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 140, 130, 0.45) transparent;
   }
   h1, h2 {
     @apply tracking-tight;
@@ -19,14 +40,67 @@
 
 @layer components {
   .card {
-    @apply rounded-xl2 border border-line bg-white dark:border-[#25322C] dark:bg-[#121B17];
+    @apply rounded-xl2 border border-line bg-white shadow-card dark:border-[#25322C] dark:bg-[#121B17] dark:shadow-none;
+  }
+  a.card, button.card {
+    @apply transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-cardHover dark:hover:shadow-none;
   }
   .btn {
-    @apply inline-flex min-h-[2.5rem] items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[2.5rem] items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white hover:bg-brand-700 dark:bg-[#1A9A87] dark:hover:bg-[#22AE9A];
+    @apply btn relative overflow-hidden bg-brand-600 text-white shadow-sm hover:-translate-y-px hover:bg-brand-700 hover:shadow-md dark:bg-[#1A9A87] dark:shadow-none dark:hover:bg-[#22AE9A];
   }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+  .btn-primary:hover:not(:disabled)::after {
+    transform: translateX(120%);
+    transition: transform 0.7s ease;
+  }
+  .nav-link {
+    @apply relative flex items-center px-3 text-[15px] font-medium text-ink/80 transition-colors duration-200 hover:text-brand-700 dark:text-slate-300 dark:hover:text-white;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #14806f;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dark .nav-link::after { background: #1a9a87; }
+  .nav-link:hover::after { transform: scaleX(0.4); }
+  .nav-link[aria-current="page"] { @apply text-brand-700 dark:text-[#6fd6c6]; }
+  .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+  .rail-link {
+    @apply flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-muted transition duration-200 hover:bg-ink/5 hover:text-ink dark:text-slate-400 dark:hover:bg-white/5;
+  }
+  .rail-link svg { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+  .rail-link:hover svg { transform: scale(1.14); }
+  .rail-link[aria-current="page"] {
+    @apply border-brand-600 bg-brand-50 text-brand-700 shadow-sm dark:border-[#1A9A87] dark:bg-[#1A9A87]/15 dark:text-[#6fd6c6];
+  }
+  .header-scrolled { @apply shadow-[0_6px_24px_-12px_rgba(16,40,32,0.22)] dark:shadow-[0_8px_28px_-12px_rgba(0,0,0,0.6)]; }
+  .reveal { opacity: 0; transform: translateY(26px); }
+  .reveal-left { transform: translateX(-26px); }
+  .reveal.in { opacity: 1; transform: none; animation: reveal-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) backwards; }
+  .hero-in > * { animation: stagger-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .hero-in > *:nth-child(1) { animation-delay: 0.05s; }
+  .hero-in > *:nth-child(2) { animation-delay: 0.15s; }
+  .hero-in > *:nth-child(3) { animation-delay: 0.27s; }
+  .hero-in > *:nth-child(4) { animation-delay: 0.39s; }
+  .hero-in > *:nth-child(5) { animation-delay: 0.55s; }
   .btn-secondary {
     @apply btn border border-line bg-white text-ink hover:bg-brand-50 dark:border-[#25322C] dark:bg-transparent dark:text-[#E6EDE9] dark:hover:bg-white/5;
   }
@@ -40,7 +114,7 @@
     @apply min-h-[2rem] px-3 py-1 text-xs;
   }
   .input {
-    @apply w-full rounded-md border border-line bg-white px-3 py-2.5 text-sm text-ink transition placeholder:text-muted/60 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600 dark:border-[#25322C] dark:bg-[#0C1310] dark:text-[#E6EDE9] dark:placeholder:text-slate-500;
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink transition placeholder:text-muted/60 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25 dark:border-[#25322C] dark:bg-[#0C1310] dark:text-[#E6EDE9] dark:placeholder:text-slate-500;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink dark:text-slate-200;
@@ -88,6 +162,72 @@
   }
 }
 
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes icon-swap {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes stagger-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.page-in { animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-fade { animation: fade-in 0.2s ease-out both; }
+.animate-pop { animation: pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-toast { animation: toast-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.icon-swap { animation: icon-swap 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.stagger > * { animation: stagger-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0.03s; }
+.stagger > *:nth-child(2) { animation-delay: 0.07s; }
+.stagger > *:nth-child(3) { animation-delay: 0.11s; }
+.stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.stagger > *:nth-child(5) { animation-delay: 0.19s; }
+.stagger > *:nth-child(6) { animation-delay: 0.23s; }
+.stagger > *:nth-child(7) { animation-delay: 0.27s; }
+.stagger > *:nth-child(n + 8) { animation-delay: 0.3s; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+.theme-fading,
+.theme-fading *,
+.theme-fading *::before,
+.theme-fading *::after {
+  transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, fill 0.4s ease, stroke 0.4s ease !important;
+}
+
 @keyframes shimmer {
   0% { background-position: -400px 0; }
   100% { background-position: 400px 0; }
@@ -111,7 +251,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ring-arc, .float-card { animation: none; }
+  .ring-arc, .float-card, .page-in, .animate-fade, .animate-pop, .animate-toast, .icon-swap, .stagger > *, .hero-in > *, .reveal.in { animation: none; }
+  .reveal, .reveal-left { opacity: 1; transform: none; }
+  .btn-primary::after { display: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   * { scroll-behavior: auto !important; }
 }
 

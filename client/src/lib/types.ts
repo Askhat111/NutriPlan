@@ -3,7 +3,9 @@ export type Activity = "SEDENTARY" | "LIGHT" | "MODERATE" | "ACTIVE" | "VERY_ACT
 export type Goal = "WEIGHT_LOSS" | "MUSCLE_GAIN" | "MAINTENANCE" | "HEALTHY" | "BUDGET" | "VEGETARIAN" | "HIGH_PROTEIN" | "LOW_CARB";
 export type Unit = "G" | "ML" | "PCS";
 export type Slot = "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
-export type Lang = "en" | "ru";
+export type Lang = "en" | "ru" | "kk";
+export type Theme = "light" | "dark" | "system";
+export const LANGS: Lang[] = ["en", "ru", "kk"];
 export type UnitSystem = "metric" | "imperial";
 
 export const GOALS: Goal[] = ["WEIGHT_LOSS", "MUSCLE_GAIN", "MAINTENANCE", "HEALTHY", "BUDGET", "VEGETARIAN", "HIGH_PROTEIN", "LOW_CARB"];

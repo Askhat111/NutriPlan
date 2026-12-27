@@ -5,7 +5,8 @@ import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, ReferenceLin
 import { AiDialog } from "../components/AiDialog";
 import { MacroBars } from "../components/MacroBars";
 import { AiBadge, Badge, Button, Card, EmptyState, ErrorState, Field, MacroPills, MatchBadge, Modal, PageHeader, Segmented, Skeleton, SkeletonList } from "../components/ui";
-import { useAlternatives, useDeletePlan, useGeneratePlan, usePatchMeal, usePlan, useProfile, useRegenerateDay, useSwapMeal } from "../hooks/queries";
+import { useAlternatives, useDeletePlan, useGeneratePlan, usePantry, usePatchMeal, usePlan, useProfile, useRegenerateDay, useSwapMeal } from "../hooks/queries";
+import { estimateCost, fmtMoney } from "../lib/cost";
 import { fmtDate, localName, todayIso } from "../lib/format";
 import { GOALS, GOAL_EMOJI, type Goal, type PlanView, type ViewMeal } from "../lib/types";
 import { usePrefs } from "../state/prefs";
@@ -288,6 +289,7 @@ export default function PlanPage() {
   const toast = useToast();
   const profile = useProfile();
   const plan = usePlan();
+  const pantry = usePantry();
   const regen = useRegenerateDay();
   const del = useDeletePlan();
   const [showForm, setShowForm] = useState(false);
@@ -349,7 +351,7 @@ export default function PlanPage() {
 
       {view && (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card className="p-4">
               <p className="text-xs font-semibold text-slate-400">{t("plan.pantryUsage")}</p>
               <p className="mt-1 text-3xl font-extrabold text-brand-600">{view.pantryUsagePercent}%</p>
@@ -364,7 +366,20 @@ export default function PlanPage() {
               <p className="text-xs font-semibold text-slate-400">{t("plan.toBuy")}</p>
               <p className="mt-1 text-3xl font-extrabold">{view.shopping.length}</p>
             </Card>
+            <Card className="p-4">
+              <p className="text-xs font-semibold text-slate-400">{t("plan.costToBuy")}</p>
+              <p className="mt-1 text-3xl font-extrabold">{fmtMoney(estimateCost(view.shopping), lang)}</p>
+              <p className="mt-1 text-[11px] text-slate-400">{t("cost.note")}</p>
+            </Card>
           </div>
+          {(pantry.data ?? []).length === 0 && (
+            <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-200">
+              {t("plan.emptyPantryHint")}{" "}
+              <Link to="/app/pantry" className="font-semibold underline">
+                {t("nav.pantry")}
+              </Link>
+            </p>
+          )}
 
           <div className="-mx-4 overflow-x-auto px-4 pb-1" role="tablist" aria-label={t("plan.days")}>
             <div className="flex gap-2">

@@ -3,15 +3,16 @@ import { Link } from "react-router-dom";
 import { ProductPicker } from "../components/ProductPicker";
 import { Button, Card, Disclaimer, EmptyState, ErrorState, Field, PageHeader, SkeletonList } from "../components/ui";
 import { useAddShopping, useBuyShopping, useClearBought, useRemoveShopping, useShopping, useShoppingChecked } from "../hooks/queries";
+import { estimateCost, fmtMoney, shoppingItemGrams } from "../lib/cost";
 import { fmtAmount, localName } from "../lib/format";
 import { CATEGORY_EMOJI, type Product, type ShoppingItem, type Unit } from "../lib/types";
+import type { Keys } from "../i18n";
 import { usePrefs } from "../state/prefs";
 import { useToast } from "../state/toast";
 
-const categoryLabel = (c: string) => c.replace(/_/g, " ").replace(/^./, (s) => s.toUpperCase());
-
 export default function ShoppingPage() {
   const { t, lang, units } = usePrefs();
+  const categoryLabel = (c: string) => t(`cat.${c in CATEGORY_EMOJI ? c : "other"}` as Keys);
   const toast = useToast();
   const list = useShopping();
   const check = useShoppingChecked();
@@ -40,7 +41,7 @@ export default function ShoppingPage() {
 
   const textList = () =>
     groups
-      .map(([cat, rows]) => `${categoryLabel(cat)}\n${rows.map((r) => `  [${r.checked ? "x" : " "}] ${localName(r, lang)} — ${fmtAmount(r.amount, r.unit, units)}`).join("\n")}`)
+      .map(([cat, rows]) => `${categoryLabel(cat)}\n${rows.map((r) => `  [${r.checked ? "x" : " "}] ${localName(r, lang)} — ${fmtAmount(r.amount, r.unit, units, lang)}`).join("\n")}`)
       .join("\n\n");
 
   const copy = async () => {
@@ -124,9 +125,14 @@ export default function ShoppingPage() {
       {active.length > 0 && (
         <>
           <div className="no-print flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-500">
-              {checkedCount}/{active.length} {t("shop.checked")}
-            </p>
+            <div>
+              <p className="text-sm text-slate-500">
+                {checkedCount}/{active.length} {t("shop.checked")}
+              </p>
+              <p className="text-sm font-semibold" title={t("cost.note")}>
+                {t("shop.total")}: {fmtMoney(estimateCost(active.map((i) => ({ category: i.category, grams: shoppingItemGrams(i) }))), lang)}
+              </p>
+            </div>
             <Button
               loading={buy.isPending}
               disabled={checkedCount === 0}
@@ -141,7 +147,7 @@ export default function ShoppingPage() {
 
           <div className="print-only mb-4 text-xl font-bold">NutriPlan — {t("shop.title")}</div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="stagger grid gap-4 md:grid-cols-2">
             {groups.map(([cat, rows]) => (
               <Card key={cat} className="p-4">
                 <h2 className="mb-3 font-bold">
@@ -161,7 +167,7 @@ export default function ShoppingPage() {
                         <span aria-hidden="true">{r.emoji} </span>
                         {localName(r, lang)}
                       </label>
-                      <span className="text-sm font-semibold tabular-nums text-slate-500">{fmtAmount(r.amount, r.unit, units)}</span>
+                      <span className="text-sm font-semibold tabular-nums text-slate-500">{fmtAmount(r.amount, r.unit, units, lang)}</span>
                       <button type="button" className="no-print rounded-lg px-1.5 text-slate-400 hover:text-rose-500" onClick={() => remove.mutate(r.id)} aria-label={`${t("common.delete")}: ${localName(r, lang)}`}>
                         ✕
                       </button>
@@ -185,7 +191,7 @@ export default function ShoppingPage() {
           <ul className="flex flex-wrap gap-2">
             {bought.map((b) => (
               <li key={b.id} className="chip opacity-70">
-                {b.emoji} {localName(b, lang)} · {fmtAmount(b.amount, b.unit, units)}
+                {b.emoji} {localName(b, lang)} · {fmtAmount(b.amount, b.unit, units, lang)}
               </li>
             ))}
           </ul>

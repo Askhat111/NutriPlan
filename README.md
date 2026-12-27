@@ -8,14 +8,16 @@ Meal plans for different goals, built from the products you already have at home
 
 - Auth (JWT access token + httpOnly refresh cookie), protected routes, **guest mode** (data in localStorage, migrated to the account on sign-up)
 - Profile with Mifflin-St Jeor BMR/TDEE and per-goal calorie/macro targets
-- Pantry: autocomplete over ~370 products, g/ml/pcs, expiry dates, "always have" staples, quick-start presets, optional barcode lookup (Open Food Facts)
+- Pantry: autocomplete over ~370 products, g/ml/pcs, expiry dates, "always have" staples, quick-start presets, barcode lookup by number or with the camera (Open Food Facts)
 - Plan generator (pure, unit-tested service): uses the pantry, prioritises expiring items, fits daily kcal within ±5%, avoids repeats, reports match % and missing items
 - Plan view: week calendar, swap meal, regenerate day, lock meals, mark eaten, daily and weekly macro charts
 - Shopping list grouped by category, check-off, mark as bought (adds to pantry), copy text, print / PDF
 - Recipes: ~100 seeded recipes, filters, favorites, "cook from what I have", servings scaler, step-by-step cooking mode, cooking deducts from the pantry
 - AI recipes (Claude): `POST /api/recipes/generate`, strict JSON + Zod validation, retry once, fallback to seeded recipes, macros recomputed server-side, allergens and dislikes rejected, cached by input hash, 20/day per user
 - Progress: weight log and chart, plan adherence, streak
-- Settings: metric/imperial, EN/RU, dark mode, JSON export/import, delete account
+- Water tracker on the dashboard with a goal based on body weight
+- Rough cost estimates (tenge) for the plan, the shopping list and each recipe
+- Settings: metric/imperial, EN/RU/KK, light/dark/system theme, JSON export/import, delete account
 - Landing page with an interactive demo (no login)
 
 ## Stack

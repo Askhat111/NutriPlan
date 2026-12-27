@@ -16,7 +16,7 @@ settingsRouter.patch(
   "/",
   asyncHandler(async (req, res) => {
     const userId = requireUser(req);
-    const body = z.object({ units: z.enum(["metric", "imperial"]).optional(), language: z.enum(["en", "ru"]).optional() }).parse(req.body);
+    const body = z.object({ units: z.enum(["metric", "imperial"]).optional(), language: z.enum(["en", "ru", "kk"]).optional() }).parse(req.body);
     const user = await prisma.user.update({ where: { id: userId }, data: body });
     res.json({ units: user.units, language: user.language });
   }),
@@ -75,7 +75,7 @@ settingsRouter.get(
 
 const importSchema = z.object({
   version: z.literal(1),
-  settings: z.object({ units: z.enum(["metric", "imperial"]), language: z.enum(["en", "ru"]) }).partial().optional(),
+  settings: z.object({ units: z.enum(["metric", "imperial"]), language: z.enum(["en", "ru", "kk"]) }).partial().optional(),
   profile: profileSchema.nullable().optional(),
   pantry: z
     .array(z.object({ product: z.string(), quantity: z.number().min(0), unit: unitSchema, expiresAt: dateString.nullable().optional(), alwaysHave: z.boolean().default(false) }))

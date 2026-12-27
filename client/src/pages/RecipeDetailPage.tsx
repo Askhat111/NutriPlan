@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { FavoriteButton, tagKey } from "../components/RecipeCard";
 import { AiBadge, Badge, Button, Card, Disclaimer, ErrorState, Field, MacroPills, MatchBadge, Modal, Skeleton } from "../components/ui";
 import { useCook, useDeleteRecipe, useRecipe, useRecipeMatch, useUpdateRecipe } from "../hooks/queries";
+import { estimateCost, fmtMoney } from "../lib/cost";
 import { fmtAmount, localName, round } from "../lib/format";
 import { usePrefs } from "../state/prefs";
 import { useToast } from "../state/toast";
@@ -174,6 +175,9 @@ export default function RecipeDetailPage() {
             <h2 className="font-bold">{t("recipe.ingredients")}</h2>
             {match.data && <MatchBadge percent={match.data.matchPercent} />}
           </div>
+          <p className="text-sm text-slate-500" title={t("cost.note")}>
+            {t("recipe.cost")} {fmtMoney(estimateCost(r.ingredients.map((i) => ({ category: i.category, grams: i.grams * factor }))) / n, lang)} {t("cost.perServing")}
+          </p>
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium">{t("recipe.servings")}</span>
             <div className="inline-flex items-center rounded-lg border border-line dark:border-[#25322C]">
@@ -198,7 +202,7 @@ export default function RecipeDetailPage() {
                     {localName(ing, lang)}
                   </span>
                   <span className="flex items-center gap-2">
-                    <span className="font-semibold tabular-nums">{fmtAmount(round(ing.amount * factor, ing.unit === "PCS" ? 1 : 0), ing.unit, units)}</span>
+                    <span className="font-semibold tabular-nums">{fmtAmount(round(ing.amount * factor, ing.unit === "PCS" ? 1 : 0), ing.unit, units, lang)}</span>
                     {match.data && (missing ? <span title={t("plan.missing")}>🛒</span> : <span title={t("recipe.have")}>✅</span>)}
                   </span>
                 </li>

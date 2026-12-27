@@ -1,5 +1,5 @@
 import { usePrefs } from "../state/prefs";
-import type { Lang } from "../lib/types";
+import { LANGS, type Lang } from "../lib/types";
 import { useAuth } from "../state/auth";
 import { api } from "../lib/api";
 
@@ -21,7 +21,7 @@ export const LangToggle = () => {
   };
   return (
     <div className="inline-flex rounded-md border border-line p-0.5 text-xs font-semibold dark:border-[#25322C]" role="group" aria-label={t("common.language")}>
-      {(["en", "ru"] as Lang[]).map((l) => (
+      {LANGS.map((l) => (
         <button
           key={l}
           type="button"

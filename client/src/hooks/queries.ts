@@ -78,6 +78,12 @@ export const useProgress = () => {
 export const useAddWeight = () => useMutate((r, v: { weightKg: number; date: string }) => r.addWeight(v.weightKg, v.date));
 export const useRemoveWeight = () => useMutate((r, id: string) => r.removeWeight(id));
 
+export const useWater = (date: string) => {
+  const { repo, mode, enabled } = useMode();
+  return useQuery({ queryKey: [mode, "water", date], queryFn: () => repo.getWater(date), enabled });
+};
+export const useAddWater = () => useMutate((r, v: { date: string; deltaMl: number }) => r.addWater(v.date, v.deltaMl));
+
 export const useFavoriteIds = () => {
   const { repo, mode, enabled } = useMode();
   return useQuery({ queryKey: [mode, "favorites"], queryFn: () => repo.favoriteIds(), enabled });

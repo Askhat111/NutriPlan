@@ -44,7 +44,7 @@ export default function CookablePage() {
         {ready.length === 0 ? (
           <p className="text-sm text-slate-500">{t("cook.noneReady")}</p>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {ready.map((r) => (
               <RecipeCard key={r.recipeId} recipe={r.recipe} favorite={fav.has(r.recipeId)} match={r.matchPercent} />
             ))}
@@ -56,7 +56,7 @@ export default function CookablePage() {
         <h2 id="almost" className="mb-3 text-lg font-bold">
           🛒 {t("cook.almost")}
         </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {almost.map((r) => (
             <div key={r.recipeId} className="space-y-2">
               <RecipeCard recipe={r.recipe} favorite={fav.has(r.recipeId)} match={r.matchPercent} />

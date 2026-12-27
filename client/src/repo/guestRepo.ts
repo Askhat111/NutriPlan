@@ -266,6 +266,15 @@ export const guestRepo: Repo = {
       d.weights = d.weights.filter((w) => w.id !== id);
     });
   },
+  getWater: async (date) => loadGuest().water[date] ?? 0,
+  addWater: async (date, deltaMl) => {
+    let ml = 0;
+    updateGuest((d) => {
+      ml = Math.min(10000, Math.max(0, (d.water[date] ?? 0) + deltaMl));
+      d.water[date] = ml;
+    });
+    return ml;
+  },
   favoriteIds: async () => loadGuest().favorites,
   toggleFavorite: async (id) => {
     let on = false;

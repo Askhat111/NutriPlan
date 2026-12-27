@@ -34,7 +34,7 @@ export interface AiRequest {
   dislikedFoods: string[];
   maxMinutes: number;
   cuisine?: string;
-  language: "en" | "ru";
+  language: "en" | "ru" | "kk";
   slot: string;
   variation?: number;
 }
@@ -116,7 +116,7 @@ export const buildUserPrompt = (req: AiRequest, catalogNames: string[]): string 
     `Disliked foods: ${req.dislikedFoods.join(", ") || "none"}.`,
     `Pantry (prefer these, use items that expire soonest first): ${pantry}.`,
     "Mark fromPantry true only for ingredients that are in the pantry list.",
-    `Write the title and steps in ${req.language === "ru" ? "Russian" : "English"}, but keep ingredient names exactly as in the catalog.`,
+    `Write the title and steps in ${req.language === "ru" ? "Russian" : req.language === "kk" ? "Kazakh" : "English"}, but keep ingredient names exactly as in the catalog.`,
     req.variation ? `Variation number ${req.variation}: make it different from typical answers.` : "",
     `Catalog: ${catalogNames.join(", ")}`,
   ]

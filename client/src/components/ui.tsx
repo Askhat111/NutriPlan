@@ -122,7 +122,7 @@ export const ProgressBar = ({ value, max, tone = "brand", label }: { value: numb
       aria-valuemax={Math.round(max)}
       aria-label={label}
     >
-      <div className={clsx("h-full rounded-full transition-all", colors[tone])} style={{ width: `${p}%` }} />
+      <div className={clsx("h-full rounded-full transition-[width] duration-700 ease-out", colors[tone])} style={{ width: `${p}%` }} />
     </div>
   );
 };
@@ -146,14 +146,14 @@ export const Modal = ({ open, onClose, title, children, wide }: { open: boolean;
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={clsx("card max-h-[92vh] w-full overflow-y-auto rounded-b-none p-5 shadow-lift sm:rounded-b-lg", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}
+        className={clsx("card animate-pop max-h-[92vh] w-full overflow-y-auto rounded-b-none p-5 shadow-lift sm:rounded-b-lg", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-lg font-bold">{title}</h2>

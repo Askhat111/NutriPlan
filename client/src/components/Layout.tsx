@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../state/auth";
 import { usePrefs } from "../state/prefs";
 import { Icon, type IconName } from "./Icon";
@@ -102,30 +102,28 @@ const UserMenu = () => {
 export default function Layout() {
   const { t, dark, toggleDark } = usePrefs();
   const { status } = useAuth();
+  const location = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 4);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   const iconBtn = "flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-ink/5 hover:text-ink dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white";
   return (
     <div className="min-h-screen pb-16 md:pb-0">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
         {t("common.skip")}
       </a>
-      <header className="no-print sticky top-0 z-30 border-b border-line bg-white dark:border-[#25322C] dark:bg-[#0C1310]">
+      <header className={clsx("no-print sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-xl transition-shadow duration-300 dark:border-[#25322C] dark:bg-[#0C1310]/95", scrolled && "header-scrolled")}>
         <div className="flex h-[72px] items-stretch gap-4 px-4 md:px-6">
           <div className="flex items-center">
             <Logo to="/app" />
           </div>
-          <nav className="absolute left-1/2 top-0 hidden h-[72px] -translate-x-1/2 items-stretch gap-1 lg:flex" aria-label="Main">
+          <nav className="hidden h-[72px] flex-1 items-stretch justify-center gap-1 lg:flex" aria-label="Main">
             {MAIN.map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                end={n.end}
-                className={({ isActive }) =>
-                  clsx(
-                    "flex items-center border-b-2 px-3 text-[15px] font-medium transition",
-                    isActive ? "border-brand-600 text-brand-700 dark:border-[#1A9A87] dark:text-[#6fd6c6]" : "border-transparent text-ink/80 hover:text-brand-700 dark:text-slate-300 dark:hover:text-white",
-                  )
-                }
-              >
+              <NavLink key={n.to} to={n.to} end={n.end} className="nav-link">
                 {t(n.key)}
               </NavLink>
             ))}
@@ -133,7 +131,9 @@ export default function Layout() {
           <div className="ml-auto flex items-center gap-1 self-center">
             <LangToggle />
             <button type="button" onClick={toggleDark} className={iconBtn} aria-label={t("common.toggleTheme")} aria-pressed={dark}>
-              <Icon name={dark ? "sun" : "moon"} size={19} />
+              <span key={dark ? "sun" : "moon"} className="icon-swap flex">
+                <Icon name={dark ? "sun" : "moon"} size={19} />
+              </span>
             </button>
             <Link to="/app/settings" className={clsx(iconBtn, "hidden sm:flex")} aria-label={t("nav.settings")}>
               <Icon name="settings" size={19} />
@@ -151,7 +151,7 @@ export default function Layout() {
         )}
       </header>
 
-      <aside className="no-print fixed bottom-0 left-0 top-[72px] z-20 hidden w-[72px] flex-col items-center gap-3 border-r border-line bg-white pt-5 md:flex dark:border-[#25322C] dark:bg-[#0C1310]" aria-label="Sections">
+      <aside className={clsx("no-print fixed bottom-0 left-0 top-[72px] z-20 hidden w-[72px] flex-col items-center gap-3 border-r border-line bg-white md:flex dark:border-[#25322C] dark:bg-[#0C1310]", status === "guest" ? "pt-[3.4rem]" : "pt-5")} aria-label="Sections">
         {[...MAIN, ...RAIL_EXTRA].map((n, i) => (
           <NavLink
             key={n.to}
@@ -159,13 +159,7 @@ export default function Layout() {
             end={"end" in n ? Boolean(n.end) : undefined}
             title={t(n.key)}
             aria-label={t(n.key)}
-            className={({ isActive }) =>
-              clsx(
-                "flex h-10 w-10 items-center justify-center rounded-md border transition",
-                i === MAIN.length && "mt-3",
-                isActive ? "border-brand-600 bg-brand-50 text-brand-700 dark:border-[#1A9A87] dark:bg-[#1A9A87]/15 dark:text-[#6fd6c6]" : "border-transparent text-muted hover:bg-ink/5 hover:text-ink dark:text-slate-400 dark:hover:bg-white/5",
-              )
-            }
+            className={clsx("rail-link", i === MAIN.length && "mt-3")}
           >
             <Icon name={n.icon} size={20} />
           </NavLink>
@@ -174,7 +168,9 @@ export default function Layout() {
 
       <main id="main" className="md:pl-[72px]">
         <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-10 md:py-8 xl:px-20">
-          <Outlet />
+          <div key={location.pathname} className="page-in">
+            <Outlet />
+          </div>
           <div className="mt-12 border-t border-line pt-4 dark:border-[#25322C]">
             <Disclaimer />
           </div>

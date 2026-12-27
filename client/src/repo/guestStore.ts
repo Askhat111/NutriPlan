@@ -27,6 +27,7 @@ export interface GuestData {
   plan: { options: PlanOptionsInput; draft: DraftLocal } | null;
   favorites: string[];
   weights: WeightEntry[];
+  water: Record<string, number>;
   checked: string[];
   manual: GuestManualItem[];
   lastShopping: ShoppingEntry[];
@@ -35,7 +36,7 @@ export interface GuestData {
 
 const KEY = "np_guest_data";
 
-const empty = (): GuestData => ({ profile: null, pantry: [], plan: null, favorites: [], weights: [], checked: [], manual: [], lastShopping: [] });
+const empty = (): GuestData => ({ profile: null, pantry: [], plan: null, favorites: [], weights: [], water: {}, checked: [], manual: [], lastShopping: [] });
 
 export const loadGuest = (): GuestData => {
   try {

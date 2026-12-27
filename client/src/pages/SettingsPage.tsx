@@ -9,7 +9,7 @@ import { usePrefs } from "../state/prefs";
 import { useToast } from "../state/toast";
 
 export default function SettingsPage() {
-  const { t, lang, units, dark, setLang, setUnits, toggleDark } = usePrefs();
+  const { t, lang, units, theme, setLang, setUnits, setTheme } = usePrefs();
   const { status, user, repo, logout, leaveGuest } = useAuth();
   const toast = useToast();
   const nav = useNavigate();
@@ -92,6 +92,7 @@ export default function SettingsPage() {
             options={[
               { value: "en", label: "English" },
               { value: "ru", label: "Русский" },
+              { value: "kk", label: "Қазақша" },
             ]}
           />
         </div>
@@ -99,13 +100,12 @@ export default function SettingsPage() {
           <p className="label">{t("settings.theme")}</p>
           <Segmented
             label={t("settings.theme")}
-            value={dark ? "dark" : "light"}
-            onChange={(v) => {
-              if ((v === "dark") !== dark) toggleDark();
-            }}
+            value={theme}
+            onChange={setTheme}
             options={[
               { value: "light", label: `☀️ ${t("settings.light")}` },
               { value: "dark", label: `🌙 ${t("settings.dark")}` },
+              { value: "system", label: `💻 ${t("settings.system")}` },
             ]}
           />
         </div>

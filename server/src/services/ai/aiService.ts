@@ -25,7 +25,7 @@ export interface GenerateInput {
   slot: "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
   maxMinutes: number;
   cuisine?: string;
-  language: "en" | "ru";
+  language: "en" | "ru" | "kk";
   variation?: number;
 }
 

@@ -16,6 +16,7 @@ import type {
   ShoppingItem,
   Slot,
   Targets,
+  Lang,
   Unit,
 } from "../lib/types";
 
@@ -31,7 +32,7 @@ export interface GenerateRecipeInput {
   slot: Slot;
   maxMinutes: number;
   cuisine?: string;
-  language: "en" | "ru";
+  language: Lang;
   variation?: number;
   target?: { kcal: number; protein?: number; fat?: number; carbs?: number };
 }
@@ -61,6 +62,8 @@ export interface Repo {
   getProgress(): Promise<Progress>;
   addWeight(weightKg: number, date: string): Promise<void>;
   removeWeight(id: string): Promise<void>;
+  getWater(date: string): Promise<number>;
+  addWater(date: string, deltaMl: number): Promise<number>;
   favoriteIds(): Promise<string[]>;
   toggleFavorite(recipeId: string): Promise<boolean>;
   recipeMatch(recipeId: string, servings: number): Promise<{ matchPercent: number; missing: Missing[] } | null>;

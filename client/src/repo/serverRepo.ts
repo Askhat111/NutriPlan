@@ -66,6 +66,8 @@ export const serverRepo: Repo = {
   removeWeight: async (id) => {
     await api(`/progress/weight/${id}`, { method: "DELETE" });
   },
+  getWater: async (date) => (await api<{ ml: number }>("/water", { query: { date } })).ml,
+  addWater: async (date, deltaMl) => (await api<{ ml: number }>("/water", { body: { date, deltaMl } })).ml,
   favoriteIds: async () => (await fetchRecipes({ favorites: true })).recipes.map((r) => r.id),
   toggleFavorite: async (id) => (await api<{ favorite: boolean }>(`/recipes/${id}/favorite`, { method: "POST", body: {} })).favorite,
   recipeMatch: async (id) => (await api<{ match: { matchPercent: number; missing: import("../lib/types").Missing[] } | null }>(`/recipes/${id}`)).match,

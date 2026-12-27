@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon";
+import { WaterCard } from "../components/WaterCard";
 import { Badge, EmptyState, ErrorState, MacroPills, PageHeader, ProgressBar, SkeletonList } from "../components/ui";
 import { usePantry, usePatchMeal, usePlan, useProfile, useProgress } from "../hooks/queries";
 import { daysUntil, fmtDate, localName, todayIso } from "../lib/format";
@@ -120,7 +121,7 @@ export default function Dashboard() {
         )}
         {plan.data && !today && <p className="text-sm text-muted dark:text-slate-400">{t("dash.noToday")}</p>}
         {today && (
-          <ul className="space-y-2.5">
+          <ul className="stagger space-y-2.5">
             {today.meals.map((m) => (
               <li key={m.id} className="card flex items-center gap-4 p-4">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-brand-50 text-2xl dark:bg-[#1A9A87]/15" aria-hidden="true">
@@ -174,8 +175,12 @@ export default function Dashboard() {
         </ul>
       </Section>
 
+      <Section title={t("water.title")}>
+        <WaterCard weightKg={profile.data.profile.weightKg} />
+      </Section>
+
       <Section title={t("dash.quick")}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(
             [
               { to: "/app/cook", icon: "cook", label: t("nav.cook") },

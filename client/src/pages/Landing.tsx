@@ -1,12 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LogoMark } from "../components/Logo";
 import { Icon } from "../components/Icon";
 import { LangToggle } from "../components/Toggles";
 import { Button, Chip, Disclaimer, ErrorState, MacroPills, MatchBadge, Skeleton } from "../components/ui";
 import { api } from "../lib/api";
-import { localName } from "../lib/format";
+import { isRuLike, localName } from "../lib/format";
 import { GOALS, GOAL_EMOJI, type Activity, type Goal, type PlanView, type Sex } from "../lib/types";
 import { useAuth } from "../state/auth";
 import { usePrefs } from "../state/prefs";
@@ -127,7 +127,7 @@ const Demo = ({ initialGoal }: { initialGoal: Goal }) => {
             <div className="flex flex-wrap gap-2">
               {DEMO_PANTRY.map((p) => (
                 <Chip key={p.name} on={pantry.includes(p.name)} onClick={() => toggle(p.name)}>
-                  <span aria-hidden="true">{p.emoji}</span> {lang === "ru" ? p.ru : p.name}
+                  <span aria-hidden="true">{p.emoji}</span> {isRuLike(lang) ? p.ru : p.name}
                 </Chip>
               ))}
             </div>
@@ -228,6 +228,26 @@ export default function Landing() {
     { icon: "target", title: t("landing.step2.title"), text: t("landing.step2.text") },
     { icon: "plan", title: t("landing.step3.title"), text: t("landing.step3.text") },
   ] as const;
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    if (typeof IntersectionObserver === "undefined") {
+      els.forEach((el) => el.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
   const pickGoal = (g: Goal) => {
     setGoal(g);
     document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
@@ -264,7 +284,7 @@ export default function Landing() {
         </div>
       </header>
 
-      <section id="top" className="relative z-10 mx-auto max-w-[1216px] px-4 pb-24 pt-20 text-center md:pt-28">
+      <section id="top" className="hero-in relative z-10 mx-auto max-w-[1216px] px-4 pb-24 pt-20 text-center md:pt-28">
         <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/85">
           <Icon name="sparkle" size={15} /> {t("landing.badge")}
         </p>
@@ -294,7 +314,7 @@ export default function Landing() {
       </section>
 
       <section id="goals" className="relative z-10 mx-auto max-w-[1216px] scroll-mt-28 px-4 py-16" aria-labelledby="goals-title">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="reveal flex flex-wrap items-end justify-between gap-4">
           <div>
             <Eyebrow>{t("landing.goalsEyebrow")}</Eyebrow>
             <h2 id="goals-title" className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-200 md:text-[2.6rem]">
@@ -306,8 +326,8 @@ export default function Landing() {
           </a>
         </div>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {GOALS.map((g) => (
-            <button key={g} type="button" onClick={() => pickGoal(g)} className="group flex flex-col rounded-xl border border-glassline bg-glass p-2 text-left shadow-lift transition hover:-translate-y-1 hover:border-sky-500/60">
+          {GOALS.map((g, gi) => (
+            <button key={g} type="button" onClick={() => pickGoal(g)} style={{ ["--d" as string]: `${gi * 90}ms` }} className="reveal group flex flex-col rounded-xl border border-glassline bg-glass p-2 text-left shadow-lift transition hover:-translate-y-1 hover:border-sky-500/60">
               <div className="relative flex h-36 items-start overflow-hidden rounded-lg bg-[#123339]/80 p-4">
                 <span className="relative z-10 text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-300">{t(`goal.${g}` as never)}</span>
                 <svg className="absolute -bottom-12 left-1/2 -translate-x-1/2" width="180" height="180" viewBox="0 0 180 180" fill="none" aria-hidden="true">
@@ -333,7 +353,7 @@ export default function Landing() {
       </section>
 
       <section id="how" className="relative z-10 mx-auto grid max-w-[1216px] scroll-mt-28 gap-14 px-4 py-24 lg:grid-cols-2" aria-labelledby="how-title">
-        <div>
+        <div className="reveal">
           <Eyebrow>{t("landing.stepsEyebrow")}</Eyebrow>
           <h2 id="how-title" className="mt-4 text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-white md:text-[2.8rem]">
             {t("landing.stepsTitle1")}
@@ -344,7 +364,7 @@ export default function Landing() {
         </div>
         <ol className="space-y-8">
           {steps.map((s, i) => (
-            <li key={s.title} className="flex gap-5" style={{ marginLeft: `${i * 34}px` }}>
+            <li key={s.title} className="reveal reveal-left flex gap-5" style={{ marginLeft: `${i * 34}px`, ["--d" as string]: `${i * 120}ms` }}>
               <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl bg-coral/15 text-coral">
                 <Icon name={s.icon} size={22} />
               </span>
@@ -359,7 +379,7 @@ export default function Landing() {
       </section>
 
       <section id="demo" className="relative z-10 mx-auto max-w-[1216px] scroll-mt-28 px-4 py-10" aria-labelledby="demo-title">
-        <div className="rounded-2xl border border-glassline bg-gradient-to-br from-[#101a24] to-[#16161c] p-6 shadow-lift md:p-12">
+        <div className="reveal rounded-2xl border border-glassline bg-gradient-to-br from-[#101a24] to-[#16161c] p-6 shadow-lift md:p-12">
           <Eyebrow>{t("landing.demoEyebrow")}</Eyebrow>
           <h2 id="demo-title" className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-white md:text-5xl">
             {t("landing.demo")}
@@ -369,7 +389,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="relative z-10 mx-auto max-w-[1216px] px-4 py-28 text-center">
+      <section className="reveal relative z-10 mx-auto max-w-[1216px] px-4 py-28 text-center">
         <Eyebrow center>{t("landing.finalEyebrow")}</Eyebrow>
         <h2 className="mx-auto mt-5 max-w-3xl text-balance text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-slate-100 md:text-5xl">
           {t("landing.finalTitle1")}

@@ -13,6 +13,7 @@ import { plansRouter } from "./routes/plans.js";
 import { productsRouter } from "./routes/products.js";
 import { profileRouter } from "./routes/profile.js";
 import { progressRouter } from "./routes/progress.js";
+import { waterRouter } from "./routes/water.js";
 import { recipesRouter } from "./routes/recipes.js";
 import { settingsRouter } from "./routes/settings.js";
 import { shoppingRouter } from "./routes/shopping.js";
@@ -39,6 +40,7 @@ export const createApp = (): Express => {
   app.use("/api/plans", plansRouter);
   app.use("/api/shopping", shoppingRouter);
   app.use("/api/progress", progressRouter);
+  app.use("/api/water", waterRouter);
   app.use("/api/settings", settingsRouter);
   app.use("/api/engine", engineRouter);
 

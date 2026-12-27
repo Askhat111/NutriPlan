@@ -21,7 +21,7 @@ const bodySchema = z.object({
   slot: slotSchema.default("LUNCH"),
   maxMinutes: z.number().int().min(5).max(240).default(45),
   cuisine: z.string().trim().max(40).optional(),
-  language: z.enum(["en", "ru"]).default("en"),
+  language: z.enum(["en", "ru", "kk"]).default("en"),
   variation: z.number().int().min(0).max(1000).optional(),
 });
 

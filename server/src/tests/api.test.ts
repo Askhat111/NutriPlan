@@ -27,7 +27,7 @@ describe("api basics", () => {
   });
 
   it("protects private routes", async () => {
-    for (const path of ["/api/pantry", "/api/plans/current", "/api/shopping", "/api/progress", "/api/profile"]) {
+    for (const path of ["/api/pantry", "/api/plans/current", "/api/shopping", "/api/progress", "/api/profile", "/api/water"]) {
       const res = await request(app).get(path);
       expect(res.status, path).toBe(401);
     }

@@ -1,10 +1,11 @@
 import { en, type Keys } from "./en";
+import { kk } from "./kk";
 import { ru } from "./ru";
 import type { Lang } from "../lib/types";
 
 export type { Keys };
 
-const dicts: Record<Lang, Record<Keys, string>> = { en, ru };
+const dicts: Record<Lang, Record<Keys, string>> = { en, ru, kk };
 
 export const translate = (lang: Lang, key: Keys, vars?: Record<string, string | number>): string => {
   let s = dicts[lang][key] ?? en[key] ?? key;
@@ -14,6 +15,8 @@ export const translate = (lang: Lang, key: Keys, vars?: Record<string, string | 
 
 export const detectLang = (): Lang => {
   const saved = localStorage.getItem("np_lang");
-  if (saved === "en" || saved === "ru") return saved;
-  return navigator.language?.toLowerCase().startsWith("ru") ? "ru" : "en";
+  if (saved === "en" || saved === "ru" || saved === "kk") return saved;
+  const nav = navigator.language?.toLowerCase() ?? "";
+  if (nav.startsWith("kk")) return "kk";
+  return nav.startsWith("ru") ? "ru" : "en";
 };
