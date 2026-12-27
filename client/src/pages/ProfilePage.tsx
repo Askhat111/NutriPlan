@@ -287,15 +287,15 @@ export default function ProfilePage() {
               </div>
               <div className="grid grid-cols-3 gap-2 text-center text-sm">
                 <div className="rounded-lg bg-sky-50 p-2 dark:bg-sky-900/30">
-                  <div className="font-bold">{targets.data.targets.protein} g</div>
+                  <div className="font-bold">{targets.data.targets.protein} {t("unit.G")}</div>
                   <div className="text-xs text-slate-500">{t("macro.protein")}</div>
                 </div>
                 <div className="rounded-lg bg-amber-50 p-2 dark:bg-amber-900/30">
-                  <div className="font-bold">{targets.data.targets.fat} g</div>
+                  <div className="font-bold">{targets.data.targets.fat} {t("unit.G")}</div>
                   <div className="text-xs text-slate-500">{t("macro.fat")}</div>
                 </div>
                 <div className="rounded-lg bg-rose-50 p-2 dark:bg-rose-900/30">
-                  <div className="font-bold">{targets.data.targets.carbs} g</div>
+                  <div className="font-bold">{targets.data.targets.carbs} {t("unit.G")}</div>
                   <div className="text-xs text-slate-500">{t("macro.carbs")}</div>
                 </div>
               </div>

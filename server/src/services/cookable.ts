@@ -1,3 +1,4 @@
+import { today } from "./context.js";
 import { isEligible } from "./planner/generator.js";
 import { buildPantry, evaluateCoverage } from "./planner/pantry.js";
 import type { Missing, PantryEntry, PlannerRecipe } from "./planner/types.js";
@@ -18,7 +19,7 @@ export interface CookableFilter {
 
 export const rankCookable = (recipes: PlannerRecipe[], pantry: PantryEntry[], f: CookableFilter = {}): CookableResult[] => {
   const stock = buildPantry(pantry);
-  const date = new Date().toISOString().slice(0, 10);
+  const date = today();
   const out: (CookableResult & { expiring: number })[] = [];
   for (const r of recipes) {
     if (!isEligible(r, { goal: f.goal ?? "MAINTENANCE", allergies: f.allergies ?? [], dislikedFoods: f.dislikedFoods ?? [] })) continue;

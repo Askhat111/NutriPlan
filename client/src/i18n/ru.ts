@@ -272,6 +272,8 @@ export const ru: Record<Keys, string> = {
   "plan.days": "Дней",
   "plan.daysShort": "дн.",
   "plan.mealsShort": "приёмов/день",
+  "plan.mealsOne": "приём/день",
+  "plan.mealsFew": "приёма/день",
   "plan.startDate": "Дата начала",
   "plan.mode": "Ингредиенты",
   "plan.allowShopping": "С покупками",

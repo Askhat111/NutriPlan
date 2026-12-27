@@ -27,10 +27,10 @@ export const BarcodeScanner = ({ open, onClose, onDetect }: { open: boolean; onC
         const reader = new BrowserMultiFormatReader(hints);
         const video = videoRef.current;
         if (!video || stopped) return;
-        const c = await reader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, (result) => {
+        const c = await reader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } } }, video, (result, _error, active) => {
           if (result && !stopped) {
             stopped = true;
-            c.stop();
+            active.stop();
             detectRef.current(result.getText());
           }
         });

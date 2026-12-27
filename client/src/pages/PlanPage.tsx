@@ -6,7 +6,8 @@ import { AiDialog } from "../components/AiDialog";
 import { MacroBars } from "../components/MacroBars";
 import { AiBadge, Badge, Button, Card, EmptyState, ErrorState, Field, MacroPills, MatchBadge, Modal, PageHeader, Segmented, Skeleton, SkeletonList } from "../components/ui";
 import { useAlternatives, useDeletePlan, useGeneratePlan, usePantry, usePatchMeal, usePlan, useProfile, useRegenerateDay, useSwapMeal } from "../hooks/queries";
-import { estimateCost, fmtMoney } from "../lib/cost";
+import { mealsLabel } from "../i18n";
+import { estimateCost, fmtMoney, shoppingItemGrams } from "../lib/cost";
 import { fmtDate, localName, todayIso } from "../lib/format";
 import { GOALS, GOAL_EMOJI, type Goal, type PlanView, type ViewMeal } from "../lib/types";
 import { usePrefs } from "../state/prefs";
@@ -153,7 +154,7 @@ const DayChart = ({ plan, dayIndex }: { plan: PlanView; dayIndex: number }) => {
         <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94a3b833" />
           <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} unit="g" />
+          <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} unit={t("unit.G")} />
           <Tooltip contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 8px 24px rgba(0,0,0,.12)" }} />
           <Legend />
           <Bar dataKey="planned" name={t("plan.planned")} fill={COLORS.kcal} radius={[6, 6, 0, 0]} />
@@ -330,7 +331,7 @@ export default function PlanPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("plan.title")}
-        subtitle={view ? `${GOAL_EMOJI[view.goal]} ${t(`goal.${view.goal}` as never)} · ${view.days.length} ${t("plan.daysShort")} · ${view.mealsPerDay} ${t("plan.mealsShort")}` : t("plan.subtitle")}
+        subtitle={view ? `${GOAL_EMOJI[view.goal]} ${t(`goal.${view.goal}` as never)} · ${view.days.length} ${t("plan.daysShort")} · ${view.mealsPerDay} ${mealsLabel(lang, view.mealsPerDay)}` : t("plan.subtitle")}
         actions={
           view && (
             <>
@@ -368,7 +369,7 @@ export default function PlanPage() {
             </Card>
             <Card className="p-4">
               <p className="text-xs font-semibold text-slate-400">{t("plan.costToBuy")}</p>
-              <p className="mt-1 text-3xl font-extrabold">{fmtMoney(estimateCost(view.shopping), lang)}</p>
+              <p className="mt-1 text-3xl font-extrabold">{fmtMoney(estimateCost(view.shopping.map((s) => ({ category: s.category, grams: shoppingItemGrams(s) }))), lang)}</p>
               <p className="mt-1 text-[11px] text-slate-400">{t("cost.note")}</p>
             </Card>
           </div>

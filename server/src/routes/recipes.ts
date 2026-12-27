@@ -4,7 +4,7 @@ import { prisma } from "../db.js";
 import { asyncHandler, HttpError, requireUser } from "../lib/http.js";
 import { defaultUnit, fromGrams } from "../lib/units.js";
 import { optionalAuth, requireAuth } from "../middleware/auth.js";
-import { loadPantryRows } from "../services/context.js";
+import { loadPantryRows, today } from "../services/context.js";
 import { deductForRecipe, rowsToEntries } from "../services/pantryOps.js";
 import { rankCookable } from "../services/cookable.js";
 import { buildPantry, evaluateCoverage } from "../services/planner/pantry.js";
@@ -68,7 +68,7 @@ recipesRouter.get(
     const matches = new Map<string, number>();
     if (userId) {
       const stock = buildPantry(rowsToEntries(await loadPantryRows(userId)));
-      const date = new Date().toISOString().slice(0, 10);
+      const date = today();
       for (const r of filtered) matches.set(r.id, Math.round(evaluateCoverage(toPlanner(r), 1, stock, date).match * 100));
     }
     const sorted = [...filtered].sort((a, b) => {
@@ -133,7 +133,7 @@ recipesRouter.get(
     if (req.userId) {
       favorite = Boolean(await prisma.favorite.findUnique({ where: { userId_recipeId: { userId: req.userId, recipeId: r.id } } }));
       const stock = buildPantry(rowsToEntries(await loadPantryRows(req.userId)));
-      const cov = evaluateCoverage(toPlanner(r), r.servings, stock, new Date().toISOString().slice(0, 10));
+      const cov = evaluateCoverage(toPlanner(r), r.servings, stock, today());
       match = { matchPercent: Math.round(cov.match * 100), missing: cov.missing };
     }
     res.json({ recipe: toDetail(r), favorite, match });

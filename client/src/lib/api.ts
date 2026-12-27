@@ -1,3 +1,5 @@
+import { todayIso } from "./format";
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -75,6 +77,7 @@ export const api = async <T>(path: string, opts: Options = {}): Promise<T> => {
       credentials: "include",
       signal: opts.signal,
       headers: {
+        "X-Local-Date": todayIso(),
         ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },

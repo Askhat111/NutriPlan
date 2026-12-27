@@ -13,6 +13,11 @@ export const translate = (lang: Lang, key: Keys, vars?: Record<string, string | 
   return s;
 };
 
+export const mealsLabel = (lang: Lang, count: number): string => {
+  const form = new Intl.PluralRules(lang).select(count);
+  return translate(lang, form === "one" ? "plan.mealsOne" : form === "few" ? "plan.mealsFew" : "plan.mealsShort");
+};
+
 export const detectLang = (): Lang => {
   const saved = localStorage.getItem("np_lang");
   if (saved === "en" || saved === "ru" || saved === "kk") return saved;

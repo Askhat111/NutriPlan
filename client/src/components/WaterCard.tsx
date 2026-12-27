@@ -1,11 +1,10 @@
 import { useAddWater, useWater } from "../hooks/queries";
 import { fmtAmount, todayIso } from "../lib/format";
+import { BOTTLE_ML, GLASS_ML, loadSteps, popStep, pushStep, saveSteps } from "../lib/water";
+import { useAuth } from "../state/auth";
 import { usePrefs } from "../state/prefs";
 import { useToast } from "../state/toast";
 import { Button, ProgressBar } from "./ui";
-
-const GLASS_ML = 250;
-const BOTTLE_ML = 500;
 
 export const waterGoalMl = (weightKg: number | undefined): number => {
   const raw = weightKg ? weightKg * 35 : 2000;
@@ -16,15 +15,24 @@ export const WaterCard = ({ weightKg }: { weightKg?: number }) => {
   const { t, lang, units } = usePrefs();
   const toast = useToast();
   const date = todayIso();
+  const { status } = useAuth();
+  const scope = `${status}:${date}`;
   const water = useWater(date);
   const add = useAddWater();
   const ml = water.data ?? 0;
   const goal = waterGoalMl(weightKg);
 
-  const change = async (deltaMl: number) => {
+  const drink = async (amount: number) => {
     const before = ml;
-    await add.mutateAsync({ date, deltaMl });
-    if (deltaMl > 0 && before < goal && before + deltaMl >= goal) toast.push(t("water.reached"));
+    await add.mutateAsync({ date, deltaMl: amount });
+    saveSteps(scope, pushStep(loadSteps(scope), amount));
+    if (before < goal && before + amount >= goal) toast.push(t("water.reached"));
+  };
+
+  const undo = async () => {
+    const { delta, steps } = popStep(loadSteps(scope), ml);
+    await add.mutateAsync({ date, deltaMl: delta });
+    saveSteps(scope, steps);
   };
 
   return (
@@ -43,13 +51,13 @@ export const WaterCard = ({ weightKg }: { weightKg?: number }) => {
         <ProgressBar value={ml} max={goal} tone="sky" label={t("water.title")} />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button size="sm" variant="secondary" onClick={() => change(GLASS_ML)} disabled={add.isPending}>
+        <Button size="sm" variant="secondary" onClick={() => drink(GLASS_ML)} disabled={add.isPending}>
           {t("water.glass")}
         </Button>
-        <Button size="sm" variant="secondary" onClick={() => change(BOTTLE_ML)} disabled={add.isPending}>
+        <Button size="sm" variant="secondary" onClick={() => drink(BOTTLE_ML)} disabled={add.isPending}>
           {t("water.bottle")}
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => change(-GLASS_ML)} disabled={add.isPending || ml === 0}>
+        <Button size="sm" variant="ghost" onClick={undo} disabled={add.isPending || ml === 0}>
           {t("water.undo")}
         </Button>
       </div>

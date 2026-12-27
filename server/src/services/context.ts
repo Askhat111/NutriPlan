@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import type { RequestHandler } from "express";
 import { prisma } from "../db.js";
 import type { UnitCode } from "../lib/units.js";
 import { calcTargets, type GoalCode } from "./nutrition.js";
@@ -83,4 +85,14 @@ export const makeInputs = (pool: RecipePool, pantry: PantryRow[], s: PlanSetting
   return { recipes: pool.planner, pantry: rowsToEntries(pantry), opts };
 };
 
-export const today = (): string => new Date().toISOString().slice(0, 10);
+const clientDate = new AsyncLocalStorage<string>();
+const DAY_MS = 86_400_000;
+
+export const withClientDate: RequestHandler = (req, _res, next) => {
+  const value = req.get("x-local-date");
+  const plausible = value !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(value) && Math.abs(Date.parse(value) - Date.now()) < 2 * DAY_MS;
+  if (plausible) clientDate.run(value, next);
+  else next();
+};
+
+export const today = (): string => clientDate.getStore() ?? new Date().toISOString().slice(0, 10);

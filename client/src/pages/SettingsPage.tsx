@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../state/auth";
 import { usePrefs } from "../state/prefs";
 import { useToast } from "../state/toast";
+import { todayIso } from "../lib/format";
 
 export default function SettingsPage() {
   const { t, lang, units, theme, setLang, setUnits, setTheme } = usePrefs();
@@ -29,7 +30,7 @@ export default function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `nutriplan-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `nutriplan-export-${todayIso()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };

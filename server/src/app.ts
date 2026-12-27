@@ -17,6 +17,7 @@ import { waterRouter } from "./routes/water.js";
 import { recipesRouter } from "./routes/recipes.js";
 import { settingsRouter } from "./routes/settings.js";
 import { shoppingRouter } from "./routes/shopping.js";
+import { withClientDate } from "./services/context.js";
 
 export const createApp = (): Express => {
   const app = express();
@@ -25,6 +26,7 @@ export const createApp = (): Express => {
   app.use(cors({ origin: config.clientOrigins, credentials: true }));
   app.use(express.json({ limit: "2mb" }));
   app.use(cookieParser());
+  app.use(withClientDate);
   app.use("/api", globalLimiter);
 
   app.get("/api/health", (_req, res) => {

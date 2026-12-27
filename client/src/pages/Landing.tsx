@@ -261,10 +261,10 @@ export default function Landing() {
       ))}
 
       <header className="sticky top-5 z-30 px-4">
-        <div className="mx-auto flex h-[78px] max-w-[1216px] items-center justify-between rounded-full border border-white/10 bg-[#07111a]/85 pl-7 pr-4 backdrop-blur-xl">
-          <Link to="/" className="flex items-center gap-2.5 text-[1.4rem] font-bold tracking-tight" aria-label="NutriPlan">
+        <div className="mx-auto flex h-[78px] max-w-[1216px] items-center justify-between rounded-full border border-white/10 bg-[#07111a]/85 pl-4 pr-3 backdrop-blur-xl sm:pl-7 sm:pr-4">
+          <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight sm:gap-2.5 sm:text-[1.4rem]" aria-label="NutriPlan">
             <LogoMark size={28} color="#FC734D" />
-            NutriPlan
+            <span className="hidden min-[380px]:inline">NutriPlan</span>
           </Link>
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Sections">
             <NavLink href="#top">{t("nav.home")}</NavLink>
@@ -274,10 +274,10 @@ export default function Landing() {
           </nav>
           <div className="flex items-center gap-2">
             <LangToggle />
-            <Link to="/login" className="hidden h-[46px] items-center rounded-lg bg-white px-5 text-[15px] font-semibold text-[#0b2a5b] hover:bg-slate-100 sm:inline-flex">
+            <Link to="/login" className="inline-flex h-[46px] items-center rounded-lg bg-white px-3 text-[15px] font-semibold text-[#0b2a5b] hover:bg-slate-100 sm:px-5">
               {t("auth.login")}
             </Link>
-            <Link to="/register" className="inline-flex h-[46px] items-center gap-2 rounded-lg bg-coral px-5 text-[15px] font-semibold text-[#1c0c06] hover:bg-[#ff8761]">
+            <Link to="/register" className="hidden h-[46px] items-center gap-2 rounded-lg bg-coral px-5 sm:inline-flex text-[15px] font-semibold text-[#1c0c06] hover:bg-[#ff8761]">
               {t("landing.cta")} <Icon name="arrow" size={16} strokeWidth={2.2} />
             </Link>
           </div>

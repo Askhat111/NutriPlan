@@ -272,6 +272,8 @@ export const kk: Record<Keys, string> = {
   "plan.days": "Күн",
   "plan.daysShort": "күн",
   "plan.mealsShort": "тамақ/күн",
+  "plan.mealsOne": "тамақ/күн",
+  "plan.mealsFew": "тамақ/күн",
   "plan.startDate": "Басталу күні",
   "plan.mode": "Ингредиенттер",
   "plan.allowShopping": "Сатып алуға болады",

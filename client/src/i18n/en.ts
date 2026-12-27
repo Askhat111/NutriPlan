@@ -270,6 +270,8 @@ export const en = {
   "plan.days": "Days",
   "plan.daysShort": "days",
   "plan.mealsShort": "meals/day",
+  "plan.mealsOne": "meal/day",
+  "plan.mealsFew": "meals/day",
   "plan.startDate": "Start date",
   "plan.mode": "Ingredients",
   "plan.allowShopping": "Allow shopping",

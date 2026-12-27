@@ -50,7 +50,10 @@ export const localName = (o: { name?: string; nameRu?: string | null; title?: st
   return isRuLike(lang) && o.nameRu ? o.nameRu : (o.name ?? "");
 };
 
-export const todayIso = (): string => new Date().toISOString().slice(0, 10);
+export const todayIso = (): string => {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
 
 export const addDaysIso = (iso: string, days: number): string => {
   const d = new Date(`${iso}T00:00:00Z`);
