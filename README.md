@@ -1,5 +1,7 @@
 # NutriPlan 🥗
 
+**Live demo:** https://nutriplan-4g25.onrender.com (free hosting: the first load after a pause can take about a minute)
+
 Meal plans for different goals, built from the products you already have at home.
 
 > **Not medical advice.** NutriPlan gives general nutrition information. Consult a doctor or registered dietitian before changing your diet.
