@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AiDialog } from "../components/AiDialog";
 import { MacroBars } from "../components/MacroBars";
+import { PlanExportButtons, PlanPrint } from "../components/PlanExport";
 import { AiBadge, Badge, Button, Card, EmptyState, ErrorState, Field, MacroPills, MatchBadge, Modal, PageHeader, Segmented, Skeleton, SkeletonList } from "../components/ui";
 import { useAlternatives, useDeletePlan, useGeneratePlan, usePantry, usePatchMeal, usePlan, useProfile, useRegenerateDay, useSwapMeal } from "../hooks/queries";
 import { mealsLabel } from "../i18n";
@@ -328,7 +329,9 @@ export default function PlanPage() {
   const view = plan.data;
 
   return (
-    <div className="space-y-6">
+    <>
+    {view && <PlanPrint plan={view} />}
+    <div className={clsx("space-y-6", view && "no-print")}>
       <PageHeader
         title={t("plan.title")}
         subtitle={view ? `${GOAL_EMOJI[view.goal]} ${t(`goal.${view.goal}` as never)} · ${view.days.length} ${t("plan.daysShort")} · ${view.mealsPerDay} ${mealsLabel(lang, view.mealsPerDay)}` : t("plan.subtitle")}
@@ -341,6 +344,7 @@ export default function PlanPage() {
               <Link to="/app/shopping" className="btn-secondary">
                 🛒 {t("nav.shopping")} ({view.shopping.length})
               </Link>
+              <PlanExportButtons plan={view} />
             </>
           )
         }
@@ -478,5 +482,6 @@ export default function PlanPage() {
 
       <SwapDialog meal={swapTarget} onClose={() => setSwapMeal(null)} />
     </div>
+    </>
   );
 }

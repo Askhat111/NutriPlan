@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FavoriteButton, tagKey } from "../components/RecipeCard";
+import { StepTimer, useStepTimers } from "../components/StepTimers";
 import { AiBadge, Badge, Button, Card, Disclaimer, ErrorState, Field, MacroPills, MatchBadge, Modal, Skeleton } from "../components/ui";
 import { useCook, useDeleteRecipe, useRecipe, useRecipeMatch, useUpdateRecipe } from "../hooks/queries";
 import { estimateCost, fmtMoney } from "../lib/cost";
 import { fmtAmount, localName, round } from "../lib/format";
+import { stepMinutes } from "../lib/timer";
 import { usePrefs } from "../state/prefs";
 import { useToast } from "../state/toast";
 
 const CookingMode = ({ steps, title, onClose, onFinish }: { steps: string[]; title: string; onClose: () => void; onFinish: () => void }) => {
   const { t } = usePrefs();
   const [i, setI] = useState(0);
+  const timers = useStepTimers();
+  const minutes = stepMinutes(steps[i] ?? "");
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") setI((v) => Math.min(steps.length - 1, v + 1));
@@ -39,6 +43,11 @@ const CookingMode = ({ steps, title, onClose, onFinish }: { steps: string[]; tit
         <p className="text-2xl font-semibold leading-relaxed sm:text-3xl" aria-live="polite">
           {steps[i]}
         </p>
+        {minutes !== null && (
+          <div className="mt-6">
+            <StepTimer minutes={minutes} left={timers.left(i)} onStart={() => timers.start(i, minutes)} onStop={() => timers.stop(i)} />
+          </div>
+        )}
       </div>
       <div className="mx-auto flex w-full max-w-2xl gap-3">
         <Button variant="secondary" className="flex-1 py-4" disabled={i === 0} onClick={() => setI(i - 1)}>
